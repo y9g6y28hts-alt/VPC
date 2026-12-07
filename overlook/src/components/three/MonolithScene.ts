@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { AdaptiveResolution } from "./adaptive";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { Quality } from "@/lib/device";
@@ -58,6 +59,7 @@ export class MonolithScene {
   private width = 1;
   private height = 1;
   private resizeObserver: ResizeObserver;
+  private adaptive: AdaptiveResolution;
   private intersection: IntersectionObserver;
   private corners = [
     new THREE.Vector3(SLAB.w / 2, 0, SLAB.d / 2),
@@ -73,7 +75,9 @@ export class MonolithScene {
   ) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
     this.renderer.setClearColor(0x000000, 0);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, options.quality === "low" ? 1 : 2));
+    const maxDpr = Math.min(window.devicePixelRatio || 1, options.quality === "high" ? 1.75 : options.quality === "medium" ? 1.5 : 1);
+    this.renderer.setPixelRatio(maxDpr);
+    this.adaptive = new AdaptiveResolution(this.renderer, maxDpr, Math.min(maxDpr, 0.85), () => this.resize());
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.95;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -183,6 +187,7 @@ export class MonolithScene {
     }
     if (shouldRun && !this.running) {
       this.running = true;
+      this.adaptive.reset();
       this.lastFrame = performance.now();
       this.frame = requestAnimationFrame(this.loop);
     } else if (!shouldRun && this.running) {
@@ -196,6 +201,7 @@ export class MonolithScene {
     const dt = Math.min((now - this.lastFrame) / 1000, 1 / 20);
     this.lastFrame = now;
     this.update(dt);
+    this.adaptive.tick(now);
     this.frame = requestAnimationFrame(this.loop);
   };
 

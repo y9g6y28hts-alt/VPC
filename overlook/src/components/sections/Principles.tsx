@@ -27,15 +27,30 @@ export function Principles() {
         items.forEach((item, i) => item.toggleAttribute("data-on", i === index));
         if (counterRef.current) counterRef.current.textContent = String(index + 1).padStart(2, "0");
       };
+      // Posiciones medidas solo al refrescar; en scroll se compara contra scrollY.
+      let tops: number[] = [];
+      const measure = () => {
+        tops = items.map((item) => item.getBoundingClientRect().top + window.scrollY);
+      };
       const update = () => {
-        const line = window.innerHeight * 0.55;
+        const line = window.scrollY + window.innerHeight * 0.55;
         let index = 0;
-        items.forEach((item, i) => {
-          if (item.getBoundingClientRect().top <= line) index = i;
+        tops.forEach((top, i) => {
+          if (top <= line) index = i;
         });
         setActive(index);
       };
-      ScrollTrigger.create({ trigger: items[0].parentElement, start: "top bottom", end: "bottom top", onUpdate: update, onRefresh: update });
+      ScrollTrigger.create({
+        trigger: items[0].parentElement,
+        start: "top bottom",
+        end: "bottom top",
+        onUpdate: update,
+        onRefresh: () => {
+          measure();
+          update();
+        },
+      });
+      measure();
       update();
       items.forEach((item) => {
         gsap.from(item.querySelector("[data-rule]"), {

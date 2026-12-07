@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { AdaptiveResolution } from "./adaptive";
 import type { Quality } from "@/lib/device";
 
 /**
@@ -210,7 +211,7 @@ export type TerrainOptions = {
 };
 
 const SPACING: Record<Quality, number> = { high: 0.2, medium: 0.27, low: 0.36 };
-const DPR: Record<Quality, number> = { high: 1.75, medium: 1.5, low: 1 };
+const DPR: Record<Quality, number> = { high: 1.5, medium: 1.25, low: 1 };
 const SEGMENTS: Record<Quality, [number, number]> = { high: [300, 268], medium: [200, 178], low: [130, 116] };
 
 export class TerrainScene {
@@ -240,6 +241,7 @@ export class TerrainScene {
   private disposed = false;
   private lastDegrees = -1;
   private resizeObserver: ResizeObserver;
+  private adaptive: AdaptiveResolution;
   private intersection: IntersectionObserver;
   private poseA: Pose = { position: new THREE.Vector3(0, 3.1, 10), target: new THREE.Vector3(0, 1.25, -20) };
   private poseB: Pose = { position: new THREE.Vector3(0, 21, -15.6), target: new THREE.Vector3(0, 0, -16) };
@@ -258,7 +260,12 @@ export class TerrainScene {
       premultipliedAlpha: true,
     });
     this.renderer.setClearColor(0x000000, 0);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, DPR[options.quality]));
+    const maxDpr = Math.min(window.devicePixelRatio || 1, DPR[options.quality]);
+    this.renderer.setPixelRatio(maxDpr);
+    this.adaptive = new AdaptiveResolution(this.renderer, maxDpr, Math.min(maxDpr, 0.75), () => {
+      this.uniforms.uPixelRatio.value = this.renderer.getPixelRatio();
+      this.resize();
+    });
 
     const peak = new THREE.Vector2(0, -16);
     const accent = new THREE.Color("#ff4d1c");
@@ -417,6 +424,7 @@ export class TerrainScene {
     }
     if (shouldRun && !this.running) {
       this.running = true;
+      this.adaptive.reset();
       this.lastFrame = performance.now();
       this.frame = requestAnimationFrame(this.loop);
     } else if (!shouldRun && this.running) {
@@ -446,6 +454,7 @@ export class TerrainScene {
 
     this.applyCamera();
     this.render();
+    this.adaptive.tick(now);
     this.frame = requestAnimationFrame(this.loop);
   };
 

@@ -22,7 +22,12 @@ export function Altimeter() {
     if (!marker || !label || !majors) return;
     let current = "";
 
+    let tops: (number | null)[] = [];
     const placeMajors = () => {
+      tops = CHAPTERS.map((chapter) => {
+        const section = chapter.id === "top" ? null : document.getElementById(chapter.id);
+        return section ? section.getBoundingClientRect().top + window.scrollY : null;
+      });
       const max = document.documentElement.scrollHeight - window.innerHeight;
       Array.from(majors.children).forEach((tick, i) => {
         const id = CHAPTERS[i].id;
@@ -36,9 +41,9 @@ export function Altimeter() {
       marker.style.transform = `translateY(${progress * 100}%)`;
       const line = window.innerHeight * 0.5;
       let index = 0;
-      CHAPTERS.forEach((chapter, i) => {
-        const section = chapter.id === "top" ? null : document.getElementById(chapter.id);
-        if (section && section.getBoundingClientRect().top <= line) index = i;
+      const y = window.scrollY + line;
+      tops.forEach((top, i) => {
+        if (top !== null && top <= y) index = i;
       });
       const text = `${String(index + 1).padStart(2, "0")} — ${CHAPTERS[index].label}`;
       if (text !== current) {

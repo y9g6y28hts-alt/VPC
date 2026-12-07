@@ -1,0 +1,35 @@
+{
+  "name": "overlook",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Overlook — Growth & Brand Firm. Sitio corporativo.",
+  "scripts": {
+    "dev": "next dev -p 3100",
+    "build": "next build",
+    "start": "next start -p 3100",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20.9"
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "5.3.1",
+    "geist": "1.9.2",
+    "gsap": "3.15.1",
+    "lenis": "1.3.30",
+    "lucide-react": "1.61.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.3",
+    "@types/node": "22.20.5",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "5.9.3"
+  }
+}

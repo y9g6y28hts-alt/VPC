@@ -1,0 +1,7 @@
+[build]
+  base = "overlook"
+  command = "npm run build:static"
+  publish = "out"
+
+[build.environment]
+  NODE_VERSION = "20"

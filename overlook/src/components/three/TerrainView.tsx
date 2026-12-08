@@ -5,6 +5,7 @@ import { ScrollTrigger } from "@/lib/gsap";
 import { detectQuality, finePointer, hasWebGL } from "@/lib/device";
 import { prefersReducedMotion } from "@/lib/hooks";
 import { introDone, introReveal } from "@/lib/intro";
+import { getMode, onModeChange } from "@/lib/theme";
 import { ContourField } from "@/components/art/ContourField";
 import type { TerrainScene } from "./TerrainScene";
 
@@ -42,6 +43,8 @@ export function TerrainView({ track, onView }: Props) {
         canvas.dataset.ready = "true";
 
         cleanups.push(introReveal.on(() => scene?.reveal(introDone.fired ? 1.8 : 2.8)));
+        scene.setMode(getMode());
+        cleanups.push(onModeChange((mode) => scene?.setMode(mode)));
 
         const trigger = ScrollTrigger.create({
           trigger: host,

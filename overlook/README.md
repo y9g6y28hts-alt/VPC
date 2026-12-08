@@ -20,13 +20,13 @@ Copiá `.env.example` a `.env.local` y completá:
 
 | Variable | Uso |
 | --- | --- |
-| `NEXT_PUBLIC_OVERLOOK_WHATSAPP` | Número en formato internacional, solo dígitos (ej. `595…`). Activa «Agendar diagnóstico por WhatsApp» con el mensaje del formulario ya escrito. Sin este dato, el botón abre un mensaje directo de Instagram y lo indica. |
+| `NEXT_PUBLIC_OVERLOOK_WHATSAPP` | Opcional. Por defecto `595984211379` (0984 211 379, Paraguay). Todos los contactos abren ese chat de WhatsApp con un mensaje ya escrito. |
 | `NEXT_PUBLIC_OVERLOOK_EMAIL` | Correo de contacto. Se muestra en Contacto solo si está definido. |
 | `NEXT_PUBLIC_SITE_URL` | Dominio final, para metadatos, Open Graph y datos estructurados. |
 
 ## Contenido
 
-Todo el texto vive en `src/content/site.ts`.
+Datos fijos (WhatsApp, Instagram @overlook.x, LinkedIn) en `src/content/site.ts`. Textos en cuatro idiomas (es, pt, en, ar con RTL) en `src/content/i18n.ts`; rutas `/es`, `/pt`, `/en`, `/ar` y `/` redirige según el navegador. Modo claro/oscuro con preferencia del sistema y botón en la cabecera.
 
 **Casos.** `cases` está vacío a propósito: el sitio muestra la lámina «En preparación» y no inventa clientes ni resultados. Para publicar uno, agregá un objeto `CaseStudy` con cliente, industria, desafío, solución, resultado verificable y medios (en `public/casos/…`). La lámina se arma sola.
 

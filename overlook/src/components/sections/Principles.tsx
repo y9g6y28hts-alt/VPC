@@ -4,10 +4,12 @@ import { useRef } from "react";
 import { gsap, MOTION_OK, ScrollTrigger } from "@/lib/gsap";
 import { useGsap } from "@/lib/hooks";
 import { revealLines } from "@/lib/reveal";
-import { principles } from "@/content/site";
+import { useI18n } from "@/lib/i18n";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 
 export function Principles() {
+  const { t, dir } = useI18n();
+  const principles = t.principles;
   const root = useRef<HTMLElement>(null);
   const counterRef = useRef<HTMLSpanElement>(null);
 
@@ -55,7 +57,7 @@ export function Principles() {
       items.forEach((item) => {
         gsap.from(item.querySelector("[data-rule]"), {
           scaleX: 0,
-          transformOrigin: "left",
+          transformOrigin: dir === "rtl" ? "right" : "left",
           duration: 1.4,
           ease: "expo.inOut",
           scrollTrigger: { trigger: item, start: "top 90%", once: true },
@@ -74,7 +76,7 @@ export function Principles() {
       <div className="frame grid-12 gap-y-12 py-[var(--section-space)]">
         <div className="col-span-4 md:col-span-8 lg:col-span-4">
           <div className="lg:sticky lg:top-[calc(var(--header-h)+32px)]">
-            <Eyebrow index="07" label="Principios" />
+            <Eyebrow index="07" label={t.nav.principios} />
             <h2 id="principios-title" data-title className="principles-title mt-8 md:mt-10">
               {principles.title}
             </h2>

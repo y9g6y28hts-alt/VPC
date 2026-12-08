@@ -4,17 +4,22 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { introDone } from "@/lib/intro";
 import { scrollToId, useLenis } from "@/lib/smooth-scroll";
-import { bookingChannel, nav, site } from "@/content/site";
+import { useI18n } from "@/lib/i18n";
+import { onModeChange } from "@/lib/theme";
+import { sectionIds, site, whatsappHref } from "@/content/site";
 import { themeAtLine, refreshSections } from "@/lib/sections";
 import { LogoMark, Wordmark } from "./Logo";
 import { Menu } from "./Menu";
+import { LanguageSwitch, ModeToggle } from "./Controls";
 
 /** Devuelve el tema de la sección que cruza la línea indicada (px desde arriba). */
 export function themeAt(line: number) {
+  if (document.documentElement.dataset.mode === "dark") return "dark";
   return themeAtLine(line);
 }
 
 export function Header() {
+  const { t } = useI18n();
   const ref = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
   const openRef = useRef(open);
@@ -27,7 +32,7 @@ export function Header() {
     let theme = "";
     const update = (scroll?: number) => {
       if (openRef.current) return;
-      const next = themeAtLine(36, scroll);
+      const next = document.documentElement.dataset.mode === "dark" ? "dark" : themeAtLine(36, scroll);
       if (next !== theme) header.dataset.theme = theme = next;
     };
     const trigger = ScrollTrigger.create({
@@ -47,6 +52,10 @@ export function Header() {
       },
     });
     update();
+    const offMode = onModeChange(() => {
+      theme = "";
+      update();
+    });
 
     // Entrada de la navegación cuando termina la apertura.
     const items = header.querySelectorAll("[data-header-item]");
@@ -61,6 +70,7 @@ export function Header() {
     return () => {
       trigger.kill();
       off();
+      offMode();
     };
   }, []);
 
@@ -87,27 +97,27 @@ export function Header() {
     }
   }, [open, lenis]);
 
-  const booking = bookingChannel();
+  const booking = whatsappHref(t.contact.greeting);
 
   return (
     <>
       <header ref={ref} data-header data-theme="light" className="site-header fixed inset-x-0 top-0 z-50">
-        <div className="frame flex h-[var(--header-h)] items-center justify-between gap-6">
-          <a href="#top" aria-label="Overlook — volver al inicio" className="flex items-center gap-2.5" data-logo>
+        <div className="frame flex h-[var(--header-h)] items-center justify-between gap-4 md:gap-6">
+          <a href="#top" aria-label={t.ui.home} className="flex items-center gap-2.5" data-logo dir="ltr">
             <span data-header-item className="inline-flex">
               <LogoMark className="h-[22px] w-[22px]" />
             </span>
             <Wordmark />
           </a>
 
-          <nav aria-label="Principal" className="hidden xl:block">
+          <nav aria-label={t.ui.primaryNav} className="hidden xl:block">
             <ul className="flex items-center gap-7">
-              {nav.slice(0, 6).map((item) => (
-                <li key={item.id} data-header-item>
-                  <a href={`#${item.id}`} className="roll-host micro !text-[11.5px]">
+              {sectionIds.slice(0, 6).map((id) => (
+                <li key={id} data-header-item>
+                  <a href={`#${id}`} className="roll-host micro nav-link">
                     <span className="roll">
-                      <span>{item.label}</span>
-                      <span aria-hidden="true">{item.label}</span>
+                      <span>{t.nav[id]}</span>
+                      <span aria-hidden="true">{t.nav[id]}</span>
                     </span>
                   </a>
                 </li>
@@ -115,12 +125,14 @@ export function Header() {
             </ul>
           </nav>
 
-          <div className="flex items-center gap-2" data-header-item>
-            <a href="#contacto" className="header-pill roll-host hidden md:inline-flex">
+          <div className="flex items-center gap-1.5 md:gap-2" data-header-item>
+            <LanguageSwitch className="hidden md:block" />
+            <ModeToggle />
+            <a href={booking} target="_blank" rel="noopener noreferrer" className="header-pill roll-host hidden md:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-signal" aria-hidden="true" />
               <span className="roll">
-                <span>Diagnóstico ejecutivo</span>
-                <span aria-hidden="true">Diagnóstico ejecutivo</span>
+                <span>{t.ui.pill}</span>
+                <span aria-hidden="true">{t.ui.pill}</span>
               </span>
             </a>
             <button
@@ -130,9 +142,9 @@ export function Header() {
               aria-controls="menu"
               onClick={() => setOpen((value) => !value)}
             >
-              <span className="roll micro !text-[11.5px]">
-                <span>{open ? "Cerrar" : "Menú"}</span>
-                <span aria-hidden="true">{open ? "Cerrar" : "Menú"}</span>
+              <span className="roll micro nav-link">
+                <span>{open ? t.ui.close : t.ui.menu}</span>
+                <span aria-hidden="true">{open ? t.ui.close : t.ui.menu}</span>
               </span>
               <span className={`menu-icon ${open ? "is-open" : ""}`} aria-hidden="true">
                 <span />

@@ -1,3 +1,7 @@
+"use client";
+
+import { useI18n } from "@/lib/i18n";
+
 /**
  * Dibujos técnicos de las cinco disciplinas.
  * Convenciones: [data-draw] se traza, [data-pop] aparece, [data-rise] sube, .live-* se anima en bucle
@@ -15,10 +19,12 @@ function Cross({ x, y, size = 5 }: { x: number; y: number; size?: number }) {
 
 /** 01 — Estrategia: del punto actual al objetivo, eligiendo el camino entre varios posibles. */
 export function RouteMotif() {
+  const { t } = useI18n();
+  const [today, diagnosis, positioning, roadmap] = t.art.route;
   const nodes = [
-    { x: 168, y: 318, label: "Diagnóstico" },
-    { x: 262, y: 236, label: "Posicionamiento" },
-    { x: 340, y: 152, label: "Hoja de ruta" },
+    { x: 168, y: 318, label: diagnosis },
+    { x: 262, y: 236, label: positioning },
+    { x: 340, y: 152, label: roadmap },
   ];
   return (
     <svg viewBox="0 0 480 480" className="h-full w-full" aria-hidden="true" focusable="false">
@@ -41,7 +47,7 @@ export function RouteMotif() {
       <g data-pop>
         <circle cx="64" cy="392" r="5" fill="currentColor" />
         <text x="76" y="410" style={mono} fill="currentColor">
-          HOY
+          {today}
         </text>
       </g>
       {nodes.map((node) => (
@@ -63,16 +69,18 @@ export function RouteMotif() {
 
 /** 02 — Marketing: lectura del mercado; un punto entre muchos es el elegido. */
 export function SignalMotif() {
+  const { t } = useI18n();
+  const [content, video, social, reports] = t.art.signal;
   const blips = Array.from({ length: 34 }, (_, i) => {
     const a = (i * 137.5 * Math.PI) / 180;
     const r = 40 + ((i * 53) % 170);
     return { x: r2(240 + Math.cos(a) * r), y: r2(240 + Math.sin(a) * r) };
   });
   const labels = [
-    { x: 240, y: 22, text: "CONTENIDO", anchor: "middle" },
-    { x: 466, y: 244, text: "AUDIOVISUAL", anchor: "end" },
-    { x: 240, y: 470, text: "REDES", anchor: "middle" },
-    { x: 14, y: 244, text: "REPORTES", anchor: "start" },
+    { x: 240, y: 22, text: content, anchor: "middle" },
+    { x: 466, y: 244, text: video, anchor: "end" },
+    { x: 240, y: 470, text: social, anchor: "middle" },
+    { x: 14, y: 244, text: reports, anchor: "start" },
   ] as const;
   return (
     <svg viewBox="0 0 480 480" className="h-full w-full" aria-hidden="true" focusable="false">
@@ -202,7 +210,8 @@ export function WireframeMotif() {
 
 /** 05 — Sistemas: cinco áreas de la operación conectadas a un solo núcleo. */
 export function NetworkMotif() {
-  const modules = ["Ventas", "Stock", "Clientes", "Logística", "Finanzas"];
+  const { t } = useI18n();
+  const modules = t.art.network;
   const nodes = modules.map((label, i) => {
     const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
     return { label, x: r2(240 + Math.cos(a) * 172), y: r2(244 + Math.sin(a) * 166) };
@@ -220,7 +229,7 @@ export function NetworkMotif() {
       </g>
       {nodes.map((node) => (
         <g key={node.label} data-pop>
-          <rect x={r2(node.x - 48)} y={r2(node.y - 16)} width="96" height="32" fill="var(--color-paper)" stroke="currentColor" />
+          <rect x={r2(node.x - 52)} y={r2(node.y - 16)} width="104" height="32" fill="var(--color-paper)" stroke="currentColor" />
           <text x={node.x} y={r2(node.y + 3.5)} textAnchor="middle" style={mono} fill="currentColor">
             {node.label.toUpperCase()}
           </text>

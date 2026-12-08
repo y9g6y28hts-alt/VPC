@@ -5,6 +5,7 @@ import { gsap } from "@/lib/gsap";
 import { useIsoLayoutEffect } from "@/lib/hooks";
 import { introDone, introReveal } from "@/lib/intro";
 import { site } from "@/content/site";
+import { useI18n } from "@/lib/i18n";
 
 const LETTERS = "OVERLOOK".split("");
 
@@ -14,6 +15,7 @@ const LETTERS = "OVERLOOK".split("");
  * la pantalla se parte en el horizonte y la palabra viaja hasta la navegación.
  */
 export function Intro() {
+  const { t } = useI18n();
   const root = useRef<HTMLDivElement>(null);
   const [gone, setGone] = useState(false);
 
@@ -103,14 +105,14 @@ export function Intro() {
             {site.name} — {site.descriptor}
           </span>
           <span data-intro-corner className="hidden items-center gap-3 md:flex">
-            {site.city}, {site.country}
+            {t.ui.city}, {t.ui.country}
             <span className="cross" />
           </span>
         </div>
         <div className="flex justify-between gap-6">
           <span data-intro-corner className="flex items-center gap-3">
             <span className="cross" />
-            {site.coordinates}
+            <span dir="ltr">{t.ui.coords}</span>
           </span>
           <span data-intro-corner className="flex items-center gap-3">
             {site.tagline}

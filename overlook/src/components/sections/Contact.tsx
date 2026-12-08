@@ -5,82 +5,75 @@ import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { gsap, MOTION_OK } from "@/lib/gsap";
 import { useGsap } from "@/lib/hooks";
 import { revealLines, riseIn } from "@/lib/reveal";
-import { bookingChannel, contact, sectors, site } from "@/content/site";
+import { site, whatsappHref } from "@/content/site";
+import { useI18n } from "@/lib/i18n";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { TextLink } from "@/components/ui/Cta";
 
 const LEVELS = 7;
 
 function BookingForm() {
+  const { t } = useI18n();
+  const c = t.contact;
   const [status, setStatus] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
-  const booking = bookingChannel();
 
-  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     if (!form.checkValidity()) {
       form.reportValidity();
-      setStatus({ tone: "error", text: "Completá tu nombre y el de tu empresa para continuar." });
+      setStatus({ tone: "error", text: c.error });
       return;
     }
     const data = new FormData(form);
-    const lines = [
-      "Hola Overlook, quiero agendar un diagnóstico ejecutivo.",
-      `Nombre: ${String(data.get("nombre")).trim()}`,
-      `Empresa: ${String(data.get("empresa")).trim()}`,
-      data.get("sector") ? `Sector: ${data.get("sector")}` : "",
-      String(data.get("mensaje") ?? "").trim() ? `Contexto: ${String(data.get("mensaje")).trim()}` : "",
-    ].filter(Boolean);
-    const message = lines.join("\n");
-    const channel = bookingChannel(message);
-
-    if (channel.kind === "instagram") {
-      try {
-        await navigator.clipboard.writeText(message);
-        setStatus({ tone: "ok", text: "Copiamos tu mensaje. Pegalo en el chat de Instagram que se abrió." });
-      } catch {
-        setStatus({ tone: "ok", text: "Se abrió Instagram. Contanos tu empresa y el sector en el mensaje." });
-      }
-    } else {
-      setStatus({ tone: "ok", text: "Abrimos WhatsApp con tu mensaje listo para enviar." });
-    }
-    window.open(channel.href, "_blank", "noopener,noreferrer");
+    const value = (key: string) => String(data.get(key) ?? "").trim();
+    const message = [
+      c.greeting,
+      `${c.fieldName}: ${value("nombre")}`,
+      `${c.fieldCompany}: ${value("empresa")}`,
+      value("sector") ? `${c.fieldSector}: ${value("sector")}` : "",
+      value("mensaje") ? `${c.fieldContext}: ${value("mensaje")}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+    setStatus({ tone: "ok", text: c.ok });
+    window.open(whatsappHref(message), "_blank", "noopener,noreferrer");
   };
 
   return (
     <form className="booking-form grid gap-7" onSubmit={onSubmit} noValidate aria-describedby="form-help">
       <div className="grid gap-7 md:grid-cols-2">
         <label className="field">
-          <span className="micro text-steel">Nombre *</span>
+          <span className="micro text-steel">{c.name}</span>
           <input name="nombre" type="text" autoComplete="name" required maxLength={80} />
         </label>
         <label className="field">
-          <span className="micro text-steel">Empresa *</span>
+          <span className="micro text-steel">{c.company}</span>
           <input name="empresa" type="text" autoComplete="organization" required maxLength={120} />
         </label>
       </div>
       <label className="field">
-        <span className="micro text-steel">Sector</span>
+        <span className="micro text-steel">{c.sector}</span>
         <select name="sector" defaultValue="">
-          <option value="">Seleccioná una opción</option>
-          {sectors.items.map((sector) => (
+          <option value="">{c.select}</option>
+          {t.sectors.items.map((sector) => (
             <option key={sector.key} value={sector.name}>
               {sector.name}
             </option>
           ))}
-          <option value="Otro">Otro</option>
+          <option value={c.other}>{c.other}</option>
         </select>
       </label>
       <label className="field">
-        <span className="micro text-steel">¿Qué querés resolver? (opcional)</span>
+        <span className="micro text-steel">{c.message}</span>
         <textarea name="mensaje" rows={3} maxLength={600} />
       </label>
       <div className="flex flex-col items-start gap-5 pt-2">
         <button type="submit" className="cta cta-paper roll-host" data-magnetic>
           <span className="cta-label">
             <span className="roll">
-              <span>{booking.label}</span>
-              <span aria-hidden="true">{booking.label}</span>
+              <span>{c.cta}</span>
+              <span aria-hidden="true">{c.cta}</span>
             </span>
           </span>
           <span className="cta-icon" aria-hidden="true">
@@ -88,9 +81,7 @@ function BookingForm() {
           </span>
         </button>
         <p id="form-help" className="micro text-steel">
-          {booking.kind === "whatsapp"
-            ? "Se abre WhatsApp con tu mensaje listo. No guardamos datos en este sitio."
-            : "Se abre un mensaje directo de Instagram. No guardamos datos en este sitio."}
+          {c.help}
         </p>
         <p role="status" aria-live="polite" className={`text-[15px] ${status?.tone === "error" ? "text-signal" : "text-paper"}`}>
           {status?.text}
@@ -136,6 +127,8 @@ function Levels() {
 }
 
 export function Contact({ year }: { year: number }) {
+  const { t } = useI18n();
+  const contact = t.contact;
   const root = useRef<HTMLElement>(null);
 
   useGsap(() => {
@@ -164,10 +157,10 @@ export function Contact({ year }: { year: number }) {
   return (
     <section ref={root} id="contacto" data-theme="dark" aria-labelledby="contacto-title" className="relative overflow-hidden bg-ink text-paper">
       <div className="frame pt-[var(--section-space)]">
-        <Eyebrow index="08" label="Contacto" className="text-steel" />
+        <Eyebrow index="08" label={t.nav.contacto} className="text-steel" />
         <h2 id="contacto-title" data-title className="t-display mt-10 md:mt-14">
           <span className="block">{contact.title[0]}</span>
-          <span className="silver-text block lg:pl-[16.6%]">{contact.title[1]}</span>
+          <span className="silver-text block lg:ps-[16.6%]">{contact.title[1]}</span>
         </h2>
 
         <div className="grid-12 mt-[clamp(64px,9vw,144px)] gap-y-16">
@@ -176,40 +169,26 @@ export function Contact({ year }: { year: number }) {
               {contact.body}
             </p>
             <dl data-rise className="micro grid gap-0 border-t border-paper/15">
-              <div className="flex justify-between gap-4 border-b border-paper/15 py-4">
-                <dt className="text-steel">Ubicación</dt>
-                <dd>
-                  {site.city}, {site.country}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-4 border-b border-paper/15 py-4">
-                <dt className="text-steel">Instagram</dt>
-                <dd>
-                  <TextLink href={site.instagram.url} external icon={false} className="normal-case">
-                    {site.instagram.handle}
-                  </TextLink>
-                </dd>
-              </div>
-              {site.email && (
-                <div className="flex justify-between gap-4 border-b border-paper/15 py-4">
-                  <dt className="text-steel">Correo</dt>
+              {[
+                { term: t.ui.location, value: `${t.ui.city}, ${t.ui.country}` },
+                { term: "WhatsApp", value: site.whatsappDisplay, href: whatsappHref(contact.greeting) },
+                { term: "Instagram", value: site.instagram.handle, href: site.instagram.url },
+                { term: "LinkedIn", value: "overlook-x", href: site.linkedin.url },
+                ...(site.email ? [{ term: "Email", value: site.email, href: `mailto:${site.email}` }] : []),
+              ].map((row) => (
+                <div key={row.term} className="flex justify-between gap-4 border-b border-paper/15 py-4">
+                  <dt className="text-steel">{row.term}</dt>
                   <dd>
-                    <TextLink href={`mailto:${site.email}`} icon={false} className="normal-case">
-                      {site.email}
-                    </TextLink>
+                    {row.href ? (
+                      <TextLink href={row.href} external={!row.href.startsWith("mailto:")} icon={false} className="normal-case">
+                        <span dir="ltr">{row.value}</span>
+                      </TextLink>
+                    ) : (
+                      row.value
+                    )}
                   </dd>
                 </div>
-              )}
-              {site.whatsapp && (
-                <div className="flex justify-between gap-4 border-b border-paper/15 py-4">
-                  <dt className="text-steel">WhatsApp</dt>
-                  <dd>
-                    <TextLink href={`https://wa.me/${site.whatsapp}`} external icon={false}>
-                      +{site.whatsapp}
-                    </TextLink>
-                  </dd>
-                </div>
-              )}
+              ))}
             </dl>
           </div>
           <div className="col-span-4 md:col-span-8 lg:col-span-6 lg:col-start-7">
@@ -222,19 +201,34 @@ export function Contact({ year }: { year: number }) {
         <div className="frame">
           <Levels />
         </div>
-        <div className="frame micro grid grid-cols-2 gap-4 border-t border-paper/15 py-6 text-steel md:grid-cols-4">
+        <div className="frame micro grid grid-cols-2 items-center gap-4 border-t border-paper/15 py-6 text-steel md:grid-cols-4">
           <p>
             © {year} {site.name} — {site.descriptor}
           </p>
           <p className="hidden md:block">
-            {site.city}, {site.country}
+            {t.ui.city}, {t.ui.country}
           </p>
-          <p className="hidden md:block">{site.tagline}</p>
-          <p className="text-right">
+          <ul className="col-span-2 row-start-2 flex gap-5 md:col-span-1 md:row-start-auto" aria-label={t.ui.social}>
+            {[
+              { label: "WhatsApp", href: whatsappHref(contact.greeting) },
+              { label: "Instagram", href: site.instagram.url },
+              { label: "LinkedIn", href: site.linkedin.url },
+            ].map((link) => (
+              <li key={link.label}>
+                <a href={link.href} target="_blank" rel="noopener noreferrer" className="roll-host text-paper">
+                  <span className="roll">
+                    <span>{link.label}</span>
+                    <span aria-hidden="true">{link.label}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="text-end">
             <a href="#top" className="roll-host inline-flex items-center gap-2 text-paper">
               <span className="roll">
-                <span>Volver arriba</span>
-                <span aria-hidden="true">Volver arriba</span>
+                <span>{t.ui.backTop}</span>
+                <span aria-hidden="true">{t.ui.backTop}</span>
               </span>
               <ArrowUp size={13} strokeWidth={1.6} aria-hidden="true" />
             </a>

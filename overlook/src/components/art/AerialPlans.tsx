@@ -1,5 +1,9 @@
+"use client";
+
 import { useId } from "react";
 import type { SectorKey } from "@/content/site";
+import { useI18n } from "@/lib/i18n";
+import type { Dictionary } from "@/content/i18n";
 
 /**
  * Plantas aéreas esquemáticas: cada industria vista desde arriba.
@@ -10,7 +14,7 @@ const mono = { fontFamily: "var(--font-mono)", fontSize: 8.5, letterSpacing: "0.
 const D = { pathLength: 1, "data-d": "" } as const;
 const ROUTE = "M36 350C120 350 150 320 230 266S330 214 360 214";
 
-type PlanProps = { uid: string; animate: boolean };
+type PlanProps = { uid: string; animate: boolean; l: Dictionary["art"]["plans"] };
 
 function Car({ x, y, rotate = 0, accent = false }: { x: number; y: number; rotate?: number; accent?: boolean }) {
   return (
@@ -21,7 +25,7 @@ function Car({ x, y, rotate = 0, accent = false }: { x: number; y: number; rotat
   );
 }
 
-function Automotor() {
+function Automotor({ l }: PlanProps) {
   const bays = Array.from({ length: 10 }, (_, i) => 48 + i * 32);
   const parked = [0, 1, 3, 4, 6, 8, 9];
   const parkedB = [1, 2, 5, 6, 7];
@@ -51,13 +55,13 @@ function Automotor() {
       ))}
       <path d="M36 266H364" strokeDasharray="6 6" opacity="0.5" />
       <path d="M352 266l-8-5v10z" fill="currentColor" stroke="none" />
-      <text x="48" y="40" style={mono} fill="currentColor">SHOWROOM</text>
-      <text x="48" y="190" style={mono} fill="currentColor">STOCK</text>
+      <text x="48" y="40" style={mono} fill="currentColor">{l.showroom}</text>
+      <text x="48" y="190" style={mono} fill="currentColor">{l.stock}</text>
     </>
   );
 }
 
-function Agro({ uid }: PlanProps) {
+function Agro({ uid, l }: PlanProps) {
   return (
     <>
       <defs>
@@ -85,12 +89,12 @@ function Agro({ uid }: PlanProps) {
       <circle cx="224" cy="248" r="13" fill="var(--color-signal)" />
       <circle {...D} cx="252" cy="248" r="13" />
       <circle {...D} cx="238" cy="272" r="13" />
-      <text x="214" y="228" style={mono} fill="currentColor">ACOPIO</text>
+      <text x="214" y="228" style={mono} fill="currentColor">{l.storage}</text>
     </>
   );
 }
 
-function Logistica({ animate }: PlanProps) {
+function Logistica({ animate, l }: PlanProps) {
   const rows = [70, 110, 150];
   return (
     <>
@@ -104,7 +108,7 @@ function Logistica({ animate }: PlanProps) {
       <path {...D} d="M330 64H362M330 190H362" />
       <rect {...D} x="44" y="230" width="140" height="70" />
       <path {...D} d="M44 250H184" />
-      <text x="50" y="244" style={mono} fill="currentColor">ADUANA</text>
+      <text x="50" y="244" style={mono} fill="currentColor">{l.customs}</text>
       <path {...D} d="M184 266H230" strokeWidth="2.4" />
       <path {...D} d={ROUTE} />
       <path d={ROUTE} strokeDasharray="4 6" opacity="0.6" />
@@ -112,13 +116,13 @@ function Logistica({ animate }: PlanProps) {
         <rect x="-11" y="-6" width="22" height="12" rx="2" fill="var(--color-signal)" stroke="none" />
         {animate && <animateMotion dur="7s" repeatCount="indefinite" path={ROUTE} rotate="auto" />}
       </g>
-      <text x="48" y="60" style={mono} fill="currentColor">PATIO</text>
-      <text x="270" y="344" style={mono} fill="currentColor">EN TRÁNSITO</text>
+      <text x="48" y="60" style={mono} fill="currentColor">{l.yard}</text>
+      <text x="270" y="344" style={mono} fill="currentColor">{l.transit}</text>
     </>
   );
 }
 
-function RealEstate() {
+function RealEstate({ l }: PlanProps) {
   const lots: { d: string; n: string; accent?: boolean }[] = [];
   for (let i = 0; i < 6; i++) {
     const x = 44 + i * 52;
@@ -147,12 +151,12 @@ function RealEstate() {
       <path {...D} d="M24 318C120 298 200 348 376 308" />
       <circle {...D} cx="300" cy="350" r="20" />
       <circle cx="300" cy="350" r="12" fill="currentColor" opacity="0.15" />
-      <text x="44" y="276" style={mono} fill="currentColor">LOTES · ETAPA 1</text>
+      <text x="44" y="276" style={mono} fill="currentColor">{l.lots}</text>
     </>
   );
 }
 
-function Industria() {
+function Industria({ l }: PlanProps) {
   return (
     <>
       <rect {...D} x="24" y="24" width="352" height="352" strokeWidth="3" />
@@ -175,9 +179,9 @@ function Industria() {
       <rect x="240" y="276" width="40" height="40" fill="currentColor" opacity="0.85" />
       <circle cx="338" cy="314" r="7" fill="var(--color-signal)" />
       <circle className="plan-ping" cx="338" cy="314" r="7" fill="none" stroke="var(--color-signal)" />
-      <text x="232" y="44" style={mono} fill="currentColor">CLIMATIZACIÓN</text>
-      <text x="44" y="182" style={mono} fill="currentColor">DISTRIBUCIÓN</text>
-      <text x="232" y="268" style={mono} fill="currentColor">CONTROL</text>
+      <text x="232" y="44" style={mono} fill="currentColor">{l.hvac}</text>
+      <text x="44" y="182" style={mono} fill="currentColor">{l.distribution}</text>
+      <text x="232" y="268" style={mono} fill="currentColor">{l.control}</text>
     </>
   );
 }
@@ -202,6 +206,7 @@ export function AerialPlan({
   className?: string;
 }) {
   const Plan = PLANS[sector];
+  const { t } = useI18n();
   const uid = `plan${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
     <svg
@@ -213,7 +218,7 @@ export function AerialPlan({
       stroke="currentColor"
       strokeWidth="1"
     >
-      <Plan uid={uid} animate={active && motion} />
+      <Plan uid={uid} animate={active && motion} l={t.art.plans} />
       <g className="plan-scan">
         <rect x="24" y="0" width="352" height="1.5" fill="var(--color-signal)" stroke="none" opacity="0.7" />
       </g>

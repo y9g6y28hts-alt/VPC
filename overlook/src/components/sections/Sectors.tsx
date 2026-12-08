@@ -6,11 +6,13 @@ import { gsap, MOTION_OK } from "@/lib/gsap";
 import { useGsap } from "@/lib/hooks";
 import { finePointer } from "@/lib/device";
 import { drawRule, revealLines, riseIn } from "@/lib/reveal";
-import { sectors } from "@/content/site";
+import { useI18n } from "@/lib/i18n";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { AerialPlan } from "@/components/art/AerialPlans";
 
 export function Sectors() {
+  const { t } = useI18n();
+  const sectors = t.sectors;
   const root = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
   const [motion, setMotion] = useState(true);
@@ -39,7 +41,7 @@ export function Sectors() {
     <section ref={root} id="sectores" data-theme="light" aria-labelledby="sectores-title" className="relative bg-mineral text-ink" style={{ ["--plan-bg" as string]: "var(--color-mineral)" }}>
       <div className="frame py-[var(--section-space)]">
         <div className="grid-12 gap-y-8">
-          <Eyebrow index="05" label="Sectores" className="col-span-4 md:col-span-8 lg:col-span-12" />
+          <Eyebrow index="05" label={t.nav.sectores} className="col-span-4 md:col-span-8 lg:col-span-12" />
           <h2 id="sectores-title" data-title className="t-h1 col-span-4 md:col-span-8 lg:col-span-9">
             {sectors.title}
           </h2>
@@ -58,7 +60,7 @@ export function Sectors() {
                       id={`sector-${sector.key}`}
                       aria-expanded={open}
                       aria-controls={`sector-${sector.key}-detalle`}
-                      className="sector-trigger group grid w-full grid-cols-[2.5rem_1fr_auto] items-baseline gap-x-3 py-6 text-left md:grid-cols-[4rem_1fr_auto] md:py-8"
+                      className="sector-trigger group grid w-full grid-cols-[2.5rem_1fr_auto] items-baseline gap-x-3 py-6 text-start md:grid-cols-[4rem_1fr_auto] md:py-8"
                       onClick={() => setActive(i)}
                       onMouseEnter={hover ? () => setActive(i) : undefined}
                       onFocus={() => setActive(i)}
@@ -76,7 +78,7 @@ export function Sectors() {
                       className="sector-detail grid"
                     >
                       <div className="overflow-hidden">
-                        <div className="grid gap-3 pb-8 pl-[calc(2.5rem+0.75rem)] md:pl-[calc(4rem+0.75rem)]">
+                        <div className="grid gap-3 pb-8 ps-[calc(2.5rem+0.75rem)] md:ps-[calc(4rem+0.75rem)]">
                           <p className="micro text-graphite">{sector.audience}</p>
                           <p className="t-lead max-w-[36ch]">{sector.focus}</p>
                           <div className="mt-4 aspect-square w-full max-w-[420px] lg:hidden">
@@ -107,9 +109,9 @@ export function Sectors() {
               </div>
               <figcaption className="micro mt-4 flex justify-between gap-4 border-t border-ink/25 pt-4 text-graphite" aria-live="polite">
                 <span>
-                  Vista aérea — <span className="text-ink">{current.name}</span>
+                  {sectors.aerial} — <span className="text-ink">{current.name}</span>
                 </span>
-                <span>Planta esquemática</span>
+                <span>{sectors.plan}</span>
               </figcaption>
             </figure>
           </div>

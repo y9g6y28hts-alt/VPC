@@ -4,7 +4,10 @@ import { useCallback, useRef } from "react";
 import { gsap, MOTION_OK } from "@/lib/gsap";
 import { useGsap } from "@/lib/hooks";
 import { revealLines, riseIn } from "@/lib/reveal";
-import { services, type Service } from "@/content/site";
+import { useI18n } from "@/lib/i18n";
+import type { Dictionary } from "@/content/i18n";
+
+type Service = Dictionary["services"]["items"][number];
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { MonolithView } from "@/components/three/MonolithView";
 import type { Anchor } from "@/components/three/MonolithScene";
@@ -14,6 +17,8 @@ const MOTIFS = [RouteMotif, SignalMotif, ConstructionMotif, WireframeMotif, Netw
 
 /** Escenario: el monolito de cinco losas que se alinean con el scroll. */
 function Stage() {
+  const { t } = useI18n();
+  const services = t.services;
   const track = useRef<HTMLDivElement>(null);
   const labelsRef = useRef<HTMLDivElement>(null);
   const linesRef = useRef<SVGSVGElement>(null);
@@ -59,7 +64,7 @@ function Stage() {
       <div className="sticky top-0 h-svh overflow-hidden">
         <div className="frame grid-12 relative h-full grid-rows-[auto_1fr_auto] pb-6 pt-[calc(var(--header-h)+20px)] lg:grid-rows-1 lg:pb-10">
           <div className="relative z-10 col-span-4 flex flex-col md:col-span-8 lg:col-span-5 lg:row-span-1">
-            <Eyebrow index="03" label="Servicios" />
+            <Eyebrow index="03" label={t.nav.servicios} />
             <h2 id="servicios-title" className="t-h1 mt-6 md:mt-10">
               <span className="block">{services.title[0]}</span>
               <span ref={directionRef} className="direction-line block">
@@ -68,12 +73,12 @@ function Stage() {
             </h2>
             <div className="mt-auto hidden lg:block">
               <div className="micro grid max-w-[340px] grid-cols-2 gap-y-3 border-t border-ink/15 pt-4 text-graphite">
-                <span>Niveles alineados</span>
-                <span ref={countRef} className="text-right tabular-nums text-ink">
+                <span>{services.aligned}</span>
+                <span ref={countRef} className="text-end tabular-nums text-ink">
                   0/5
                 </span>
-                <span>Eje</span>
-                <span className="text-right text-ink">Una sola dirección</span>
+                <span>{services.axis}</span>
+                <span className="text-end text-ink">{services.axisValue}</span>
               </div>
             </div>
           </div>
@@ -109,8 +114,8 @@ function Stage() {
           </div>
 
           <p className="micro relative z-10 col-span-4 row-start-3 flex items-center justify-between border-t border-ink/15 pt-4 md:col-span-8 lg:hidden">
-            <span className="text-graphite">Nivel</span>
-            <span ref={readoutRef}>01 — Estrategia</span>
+            <span className="text-graphite">{services.level}</span>
+            <span ref={readoutRef}>01 — {services.items[0].name}</span>
           </p>
         </div>
       </div>
@@ -122,7 +127,7 @@ const LAYOUTS = [
   // 01 Estrategia — título amplio a la izquierda, dibujo a la derecha
   { title: "lg:col-span-7", motif: "lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1", copy: "lg:col-span-5 lg:col-start-1", square: true },
   // 02 Marketing — espejo: dibujo a la izquierda, texto a la derecha
-  { title: "lg:col-span-7 lg:col-start-6 lg:text-right", motif: "lg:col-span-5 lg:col-start-1 lg:row-span-2 lg:row-start-1", copy: "lg:col-span-5 lg:col-start-8", square: true },
+  { title: "lg:col-span-7 lg:col-start-6 lg:text-end", motif: "lg:col-span-5 lg:col-start-1 lg:row-span-2 lg:row-start-1", copy: "lg:col-span-5 lg:col-start-8", square: true },
   // 03 Branding — composición centrada
   { title: "lg:col-span-12 lg:text-center", motif: "lg:col-span-4 lg:col-start-5", copy: "lg:col-span-6 lg:col-start-4 lg:text-center lg:items-center", square: true },
   // 04 Web — dibujo panorámico
@@ -132,6 +137,7 @@ const LAYOUTS = [
 ];
 
 function Discipline({ service, index }: { service: Service; index: number }) {
+  const { t, dir } = useI18n();
   const root = useRef<HTMLElement>(null);
   const Motif = MOTIFS[index];
   const layout = LAYOUTS[index];
@@ -144,7 +150,7 @@ function Discipline({ service, index }: { service: Service; index: number }) {
       riseIn(el.querySelectorAll("[data-copy] > *"), el.querySelector("[data-copy]")!, { stagger: 0.08 });
       gsap.from(el.querySelector("[data-rule]"), {
         scaleX: 0,
-        transformOrigin: "left",
+        transformOrigin: dir === "rtl" ? "right" : "left",
         duration: 1.5,
         ease: "expo.inOut",
         scrollTrigger: { trigger: el, start: "top 90%", once: true },
@@ -203,9 +209,11 @@ function Discipline({ service, index }: { service: Service; index: number }) {
       <div data-rule className="h-px bg-ink/20" />
       <div className="micro mt-4 flex justify-between text-graphite">
         <span>
-          {service.index} / 05 — Disciplina
+          {service.index} / 05 — {t.services.discipline}
         </span>
-        <span className="hidden md:inline">{service.deliverables.length.toString().padStart(2, "0")} entregables</span>
+        <span className="hidden md:inline">
+          {service.deliverables.length.toString().padStart(2, "0")} {t.services.deliverables}
+        </span>
       </div>
 
       <div className="grid-12 mt-10 gap-y-10 md:mt-14 lg:gap-y-16">
@@ -229,7 +237,7 @@ function Discipline({ service, index }: { service: Service; index: number }) {
         <div data-copy className={`col-span-4 flex flex-col md:col-span-6 ${layout.copy}`}>
           <p className="t-h3">{service.statement}</p>
           <p className="t-body mt-5 max-w-[46ch] text-graphite">{service.body}</p>
-          <ul className={`deliverables mt-8 w-full ${index === 2 ? "lg:max-w-[520px]" : ""}`} aria-label={`Entregables de ${service.name}`}>
+          <ul className={`deliverables mt-8 w-full ${index === 2 ? "lg:max-w-[520px]" : ""}`} aria-label={`${t.services.deliverablesOf} ${service.name}`}>
             {service.deliverables.map((item) => (
               <li key={item} className="flex items-center gap-3 border-t border-ink/15 py-3 text-[15px]">
                 <span className="cross text-graphite" aria-hidden="true" />
@@ -244,6 +252,8 @@ function Discipline({ service, index }: { service: Service; index: number }) {
 }
 
 export function Services() {
+  const { t } = useI18n();
+  const services = t.services;
   return (
     <section id="servicios" data-theme="light" aria-labelledby="servicios-title" className="relative bg-paper text-ink">
       <Stage />

@@ -6,11 +6,14 @@ import { gsap, MOTION_OK } from "@/lib/gsap";
 import { useGsap } from "@/lib/hooks";
 import { finePointer } from "@/lib/device";
 import { introReveal } from "@/lib/intro";
-import { hero, site } from "@/content/site";
+import { site, whatsappHref } from "@/content/site";
+import { useI18n } from "@/lib/i18n";
 import { TerrainView } from "@/components/three/TerrainView";
 import { Cta, TextLink } from "@/components/ui/Cta";
 
 export function Hero() {
+  const { t } = useI18n();
+  const hero = t.hero;
   const track = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const viewRef = useRef<HTMLSpanElement>(null);
@@ -98,10 +101,10 @@ export function Hero() {
               </span>
             </p>
             <p className="hidden text-graphite xl:col-span-4 xl:col-start-6 xl:block" data-hero-fade>
-              Estrategia · Marketing · Branding · Web · Sistemas
+              {t.ui.servicesLine}
             </p>
-            <p className="col-span-2 text-right text-graphite md:col-span-4 lg:col-span-3 lg:col-start-10" data-hero-fade>
-              {site.coordinates}
+            <p className="col-span-2 text-end text-graphite md:col-span-4 lg:col-span-3 lg:col-start-10" data-hero-fade dir="ltr">
+              {t.ui.coords}
             </p>
           </div>
 
@@ -121,7 +124,7 @@ export function Hero() {
                 {hero.body}
               </p>
               <div className="hero-ctas mt-6 flex flex-col items-start gap-5 sm:flex-row sm:items-center" data-hero-fade>
-                <Cta href="#contacto" className="w-full justify-between sm:w-auto">
+                <Cta href={whatsappHref(t.contact.greeting)} external className="w-full justify-between sm:w-auto">
                   {hero.primaryCta}
                 </Cta>
                 <TextLink href="#casos" className="text-[15px] font-medium">
@@ -133,17 +136,17 @@ export function Hero() {
 
           <div className="micro mt-6 flex items-end justify-between gap-4 text-graphite md:mt-8" data-hero-meta>
             <p data-hero-fade className="hidden md:block">
-              {site.city}, {site.country} ·{" "}
-              <a href={site.instagram.url} target="_blank" rel="noopener noreferrer" className="text-ink hover:text-signal">
+              {t.ui.city}, {t.ui.country} ·{" "}
+              <a href={site.instagram.url} target="_blank" rel="noopener noreferrer" className="text-ink hover:text-signal" dir="ltr">
                 {site.instagram.handle}
               </a>
             </p>
             <p data-hero-fade className="flex items-center gap-2" aria-hidden="true">
               <span className="inline-block h-px w-6 bg-current" />
-              Vista <span ref={viewRef} className="tabular-nums text-ink">04°</span>
+              {t.ui.view} <span ref={viewRef} className="tabular-nums text-ink">04°</span>
             </p>
             <a href="#manifiesto" data-hero-fade className="hero-scroll flex items-center gap-2 text-ink">
-              Desplazar
+              {t.ui.scroll}
               <span className="hero-scroll-icon" aria-hidden="true">
                 <ArrowDown size={13} strokeWidth={1.6} />
               </span>

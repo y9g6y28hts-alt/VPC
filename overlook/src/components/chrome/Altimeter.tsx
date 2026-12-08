@@ -2,15 +2,16 @@
 
 import { useEffect, useRef } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
-import { nav } from "@/content/site";
-
-const CHAPTERS = [{ id: "top", label: "Portada" }, ...nav];
+import { sectionIds } from "@/content/site";
+import { useI18n } from "@/lib/i18n";
 
 /**
  * Altímetro: regla vertical que indica cuánto se ha ascendido en la página
  * y el capítulo en curso. Decorativo; la navegación accesible está en el menú.
  */
 export function Altimeter() {
+  const { t } = useI18n();
+  const CHAPTERS = [{ id: "top", label: t.ui.cover }, ...sectionIds.map((id) => ({ id, label: t.nav[id] }))];
   const markerRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
   const majorsRef = useRef<HTMLDivElement>(null);
@@ -64,6 +65,7 @@ export function Altimeter() {
     placeMajors();
     update(trigger.progress);
     return () => trigger.kill();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

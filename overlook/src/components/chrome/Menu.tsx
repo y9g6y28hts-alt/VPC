@@ -2,7 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
-import { nav, site } from "@/content/site";
+import { sectionIds, site } from "@/content/site";
+import { useI18n } from "@/lib/i18n";
+import { LanguageList, ModeToggle } from "./Controls";
 import { ContourField } from "@/components/art/ContourField";
 import { Cta, TextLink } from "@/components/ui/Cta";
 
@@ -10,11 +12,12 @@ type Props = {
   open: boolean;
   onClose: () => void;
   onNavigate: (id: string) => void;
-  booking: { href: string; label: string; kind: string };
+  booking: string;
   instagram: { handle: string; url: string };
 };
 
 export function Menu({ open, onClose, onNavigate, booking, instagram }: Props) {
+  const { t } = useI18n();
   const root = useRef<HTMLDivElement>(null);
   const timeline = useRef<gsap.core.Timeline | null>(null);
   const firstLink = useRef<HTMLAnchorElement>(null);
@@ -30,7 +33,7 @@ export function Menu({ open, onClose, onNavigate, booking, instagram }: Props) {
         .fromTo(el, { clipPath: "inset(0% 0% 100% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: reduce ? 0.01 : 0.9, ease: "power4.inOut" })
         .from("[data-menu-link]", { yPercent: 115, duration: reduce ? 0.01 : 1, ease: "expo.out", stagger: 0.045 }, reduce ? 0 : 0.42)
         .from("[data-menu-fade]", { opacity: 0, y: 16, duration: reduce ? 0.01 : 0.9, ease: "expo.out", stagger: 0.05 }, reduce ? 0 : 0.55)
-        .from("[data-menu-rule]", { scaleX: 0, transformOrigin: "left", duration: reduce ? 0.01 : 1.2, ease: "expo.inOut" }, reduce ? 0 : 0.3);
+        .from("[data-menu-rule]", { scaleX: 0, transformOrigin: document.documentElement.dir === "rtl" ? "right" : "left", duration: reduce ? 0.01 : 1.2, ease: "expo.inOut" }, reduce ? 0 : 0.3);
       timeline.current = tl;
     }, el);
     return () => ctx.revert();
@@ -86,44 +89,47 @@ export function Menu({ open, onClose, onNavigate, booking, instagram }: Props) {
       id="menu"
       role="dialog"
       aria-modal="true"
-      aria-label="Menú"
+      aria-label={t.ui.menu}
       aria-hidden={!open}
       inert={!open}
       className="menu-panel fixed inset-0 z-40 overflow-y-auto bg-ink text-paper"
       data-lenis-prevent
     >
-      <ContourField className="pointer-events-none absolute -right-[20%] top-0 h-full w-[90%] text-steel/20" cx={820} cy={380} count={22} accent={false} />
+      <ContourField className="pointer-events-none absolute -end-[20%] top-0 h-full w-[90%] text-steel/20" cx={820} cy={380} count={22} accent={false} />
       <div className="frame relative grid-12 min-h-full content-between gap-y-12 pb-8 pt-[calc(var(--header-h)+5vh)]">
-        <nav aria-label="Menú" className="col-span-4 md:col-span-8 lg:col-span-8">
+        <nav aria-label={t.ui.menu} className="col-span-4 md:col-span-8 lg:col-span-8">
           <ol className="menu-list">
-            {nav.map((item, i) => (
-              <li key={item.id} className="mask">
+            {sectionIds.map((id, i) => (
+              <li key={id} className="mask">
                 <a
                   ref={i === 0 ? firstLink : undefined}
-                  href={`#${item.id}`}
+                  href={`#${id}`}
                   data-menu-link
                   className="menu-link group flex items-baseline gap-4 md:gap-6"
                   onClick={(event) => {
                     event.preventDefault();
-                    onNavigate(item.id);
+                    onNavigate(id);
                   }}
                 >
                   <span className="micro w-8 shrink-0 text-steel">{String(i + 2).padStart(2, "0")}</span>
-                  <span className="menu-word">{item.label}</span>
+                  <span className="menu-word">{t.nav[id]}</span>
                 </a>
               </li>
             ))}
           </ol>
         </nav>
 
-        <aside className="col-span-4 grid content-end gap-10 md:col-span-8 md:grid-cols-2 lg:col-span-4 lg:grid-cols-1" aria-label="Contacto">
+        <aside className="col-span-4 grid content-end gap-10 md:col-span-8 md:grid-cols-2 lg:col-span-4 lg:grid-cols-1" aria-label={t.ui.contact}>
           <div data-menu-fade className="grid gap-3">
-            <p className="micro text-steel">Contacto</p>
-            <TextLink href={booking.href} external className="t-lead">
-              {booking.kind === "whatsapp" ? "WhatsApp" : "Mensaje directo"}
+            <p className="micro text-steel">{t.ui.contact}</p>
+            <TextLink href={booking} external className="t-lead">
+              WhatsApp <span dir="ltr">{site.whatsappDisplay}</span>
             </TextLink>
             <TextLink href={instagram.url} external className="t-lead">
-              Instagram {instagram.handle}
+              Instagram <span dir="ltr">{instagram.handle}</span>
+            </TextLink>
+            <TextLink href={site.linkedin.url} external className="t-lead">
+              LinkedIn
             </TextLink>
             {site.email && (
               <TextLink href={`mailto:${site.email}`} className="t-lead" icon={false}>
@@ -132,22 +138,22 @@ export function Menu({ open, onClose, onNavigate, booking, instagram }: Props) {
             )}
           </div>
           <div data-menu-fade className="grid gap-3">
-            <p className="micro text-steel">Ubicación</p>
+            <p className="micro text-steel">{t.ui.language}</p>
+            <LanguageList />
+            <ModeToggle withLabel className="mt-2" />
+          </div>
+          <div data-menu-fade className="grid gap-2">
+            <p className="micro text-steel">{t.ui.location}</p>
             <p className="t-lead">
-              {site.city}, {site.country}
+              {t.ui.city}, {t.ui.country}
             </p>
-            <p className="micro text-steel">{site.coordinates}</p>
+            <p className="micro text-steel" dir="ltr">
+              {t.ui.coords}
+            </p>
           </div>
           <div data-menu-fade>
-            <Cta
-              href="#contacto"
-              tone="paper"
-              onClick={(event) => {
-                event.preventDefault();
-                onNavigate("contacto");
-              }}
-            >
-              Solicitar un diagnóstico ejecutivo
+            <Cta href={booking} external tone="paper">
+              {t.hero.primaryCta}
             </Cta>
           </div>
         </aside>

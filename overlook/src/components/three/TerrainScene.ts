@@ -390,6 +390,13 @@ export class TerrainScene {
   }
 
   /** Progreso del ascenso de cámara (0 horizonte → 1 vista cenital). */
+  /** Modo claro/oscuro: puntos y curvas cambian de tinta sin reconstruir la escena. */
+  setMode(mode: "light" | "dark") {
+    (this.uniforms.uBase.value as THREE.Color).set(mode === "dark" ? "#8e9093" : "#6a6b6d");
+    (this.uniforms.uLine.value as THREE.Color).set(mode === "dark" ? "#eceae4" : "#141416");
+    if (!this.running) this.render();
+  }
+
   setProgress(value: number) {
     this.progressTarget = Math.min(1, Math.max(0, value));
     if (this.options.reducedMotion) {

@@ -4,10 +4,12 @@ import { useRef } from "react";
 import { gsap, MOTION_OK } from "@/lib/gsap";
 import { useGsap } from "@/lib/hooks";
 import { revealLines, riseIn } from "@/lib/reveal";
-import { method } from "@/content/site";
+import { useI18n } from "@/lib/i18n";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 
 export function Method() {
+  const { t, dir } = useI18n();
+  const method = t.method;
   const root = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
@@ -33,8 +35,11 @@ export function Method() {
     // Escritorio: recorrido horizontal fijado.
     mm.add(`(min-width: 1024px) and ${MOTION_OK}`, () => {
       const distance = () => Math.max(0, rail.scrollWidth - window.innerWidth);
+      // En árabe el recorrido avanza hacia la izquierda: el riel se desplaza en sentido inverso.
+      const rtl = dir === "rtl";
+      const startOf = (step: HTMLElement) => (rtl ? rail.scrollWidth - (step.offsetLeft + step.offsetWidth) : step.offsetLeft);
       gsap.to(rail, {
-        x: () => -distance(),
+        x: () => (rtl ? distance() : -distance()),
         ease: "none",
         scrollTrigger: {
           trigger: pinRef.current,
@@ -49,7 +54,7 @@ export function Method() {
             fill.style.transform = `scaleX(${Math.min(1, reach / rail.scrollWidth).toFixed(4)})`;
             let index = 0;
             steps.forEach((step, i) => {
-              if (step.offsetLeft <= reach) index = i;
+              if (startOf(step) <= reach) index = i;
             });
             setActive(index);
           },
@@ -84,12 +89,12 @@ export function Method() {
     <section ref={root} id="metodo" data-theme="dark" aria-labelledby="metodo-title" className="relative bg-ink text-paper">
       <div ref={pinRef} className="method-pin relative flex flex-col overflow-hidden py-[var(--section-space)] lg:h-svh lg:py-0">
         <div className="frame grid-12 gap-y-8 lg:pt-[calc(var(--header-h)+28px)]">
-          <Eyebrow index="04" label="Método" className="col-span-4 text-steel md:col-span-8 lg:col-span-12" />
+          <Eyebrow index="04" label={t.nav.metodo} className="col-span-4 text-steel md:col-span-8 lg:col-span-12" />
           <h2 id="metodo-title" data-title className="method-title col-span-4 md:col-span-8 lg:col-span-10">
             <span className="block">{method.title[0]}</span>
             <span className="block text-steel">{method.title[1]}</span>
           </h2>
-          <div className="col-span-4 hidden self-end text-right lg:col-span-2 lg:block">
+          <div className="col-span-4 hidden self-end text-end lg:col-span-2 lg:block">
             <p className="method-counter tabular-nums" aria-hidden="true">
               <span ref={counterRef}>01</span>
               <span className="text-steel">/05</span>
@@ -98,7 +103,7 @@ export function Method() {
         </div>
 
         <div className="relative mt-16 lg:mt-auto lg:pb-[max(40px,6svh)]">
-          <div ref={railRef} className="method-rail frame relative lg:w-max lg:pr-[24vw]">
+          <div ref={railRef} className="method-rail frame relative lg:w-max lg:pe-[24vw]">
             <div className="method-axis" aria-hidden="true">
               <div ref={fillRef} className="method-fill" />
             </div>
@@ -108,12 +113,12 @@ export function Method() {
                   <span className="method-dot" aria-hidden="true" />
                   {i === method.steps.length - 2 && (
                     <span className="method-mark micro" aria-hidden="true">
-                      Entrega · &lt; 30 días
+                      {method.markDelivery}
                     </span>
                   )}
                   {i === method.steps.length - 1 && (
                     <span className="method-mark is-year micro" aria-hidden="true">
-                      + 1 año de mantenimiento
+                      {method.markYear}
                     </span>
                   )}
                   <p className="method-number" aria-hidden="true">

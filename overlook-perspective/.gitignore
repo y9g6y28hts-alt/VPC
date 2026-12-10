@@ -3,3 +3,4 @@ node_modules/
 out/
 *.blend1
 __pycache__/
+logs/

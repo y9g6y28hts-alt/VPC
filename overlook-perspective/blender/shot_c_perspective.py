@@ -31,7 +31,7 @@ card = C.paper_mat("cartulina", color=C.PAPER, translucency=0.12, fibre=0.05)
 ground_mat = C.paper_mat("papel", color=C.PAPER, translucency=0.0, fibre=0.035)
 
 # ------------------------------------------------------------------ letras
-txt = C.text_mesh("perspective", "PERSPECTIVE", "InstrumentSans-w700-wd100.ttf", size=1.0, extrude=0.045,
+txt = C.text_mesh("perspective", "PERSPECTIVA", "InstrumentSans-w700-wd100.ttf", size=1.0, extrude=0.045,
                   spacing=1.02)
 word = C.to_mesh(txt)
 bm = bmesh.new()

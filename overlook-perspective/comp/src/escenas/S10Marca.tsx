@@ -81,7 +81,7 @@ export const S10Marca = () => {
             fontFamily: MONO, fontWeight: 500, fontSize: 21, letterSpacing: '0.08em', color: C.steel,
             textTransform: 'uppercase', clipPath: `inset(${(1 - tag) * 100}% 0 0 0)`,
             transform: `translateY(${(1 - tag) * 12}px)`}}>
-            A different perspective.
+            Una perspectiva distinta.
           </div>
         )}
       </AbsoluteFill>

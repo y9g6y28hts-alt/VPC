@@ -125,7 +125,7 @@ def cam_state(f):
 
 # ------------------------------------------------------------------ VISION en fragmentos
 ink = C.ink_mat("tinta", rough=0.62, spec=0.12)
-txt = C.text_mesh("vision", "VISION", "InstrumentSans-w700-wd100.ttf", size=1.0, extrude=0.06, spacing=1.06)
+txt = C.text_mesh("vision", "VISIÓN", "InstrumentSans-w700-wd100.ttf", size=1.0, extrude=0.06, spacing=1.06)
 word = C.to_mesh(txt)
 word.location = (0, 0, 0)
 bpy.context.view_layer.update()

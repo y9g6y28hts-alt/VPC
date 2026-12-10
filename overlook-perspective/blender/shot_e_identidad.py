@@ -33,7 +33,7 @@ L, WID, TH = 12.0, 12.0 * 432 / 12288, 0.006
 S0 = -6.4                                  # x del extremo izquierdo
 NS = 900
 s = np.linspace(0.0, L, NS)
-U_DOT, V_DOT = 0.6766, 0.669               # posición del punto en la impresión
+U_DOT, V_DOT = 0.7781, 0.669               # posición del punto en la impresión
 
 printed, img = C.image_mat("impreso", os.path.join(C.ROOT, "assets", "textures", "cinta.png"), translucency=0.26, glow=True)
 plain = C.paper_mat("dorso", translucency=0.26)

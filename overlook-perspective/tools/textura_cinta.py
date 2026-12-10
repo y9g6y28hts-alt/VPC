@@ -36,17 +36,17 @@ base = 318
 marks = []
 while x < W - 400:
     x0 = x
-    x = tracked(x, base, "IDENTITY", big, -10, INK)
+    x = tracked(x, base, "IDENTIDAD", big, -10, INK)
     marks.append((x0, x))
     # separador: microtipo vertical en dos líneas
     d.text((x + 70, base - 150), f"{n + 1:02d}", font=mono, fill=GRAPHITE, anchor="ls")
-    d.text((x + 70, base - 118), "IDENTIDAD", font=mono, fill=GRAPHITE, anchor="ls")
+    d.text((x + 70, base - 118), "SISTEMA", font=mono, fill=GRAPHITE, anchor="ls")
     d.line([(x + 70, base - 100), (x + 210, base - 100)], fill=GRAPHITE, width=1)
     x += 330
     n += 1
 
 # microtipografía de margen (arriba y abajo)
-label = "OVERLOOK   —   A DIFFERENT PERSPECTIVE   —   25°30′S 54°36′W   —   IDENTIDAD VISUAL   —   "
+label = "OVERLOOK   —   UNA PERSPECTIVA DISTINTA   —   25°30′S 54°36′W   —   IDENTIDAD VISUAL   —   "
 lw = mono.getlength(label)
 x = 0
 while x < W:

@@ -416,8 +416,8 @@ def componer():
     rng2 = np.random.default_rng(5)
     cruces = (18 + rng2.integers(0, 12, 26) + rng2.uniform(0, 4, 26)) / FPS
     M.add(pines(r, cruces, rng2.uniform(-0.9, 0.9, 26), 1.6), gs("S07", 0), db=-21, sala=0.2)
-    for i in range(8):                                           # las letras emergen
-        M.add(muro(r, brillo=0.15) * 0.8, gs("S07", 14 + i * 2 + 2), db=-21, p=-0.6 + 1.2 * i / 7, sala=0.2, ancla=0.075)
+    for i in range(10):                                          # las letras de ESTRATEGIA emergen
+        M.add(muro(r, brillo=0.15) * 0.8, gs("S07", 14 + i * 2 + 2), db=-22, p=-0.7 + 1.4 * i / 9, sala=0.2, ancla=0.075)
     for s, dt in enumerate((24, 30, 36, 42)):                    # el punto avanza por la retícula
         M.add(clic(r, r.u(3700, 4600), 0.6 + 0.2 * s), gs("S07", dt + 3.2), db=-13 + s, p=0.05 + 0.08 * s, sala=0.2)
     M.add(golpe(r, peso=0.35, f0=90, f1=55, cola=0.6, brillo=0.6), gs("S07", 45.2), db=-16, sala=0.2)

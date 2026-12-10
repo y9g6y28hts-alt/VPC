@@ -24,9 +24,9 @@ const DOT0 = {x: 12 + 24 * 42, y: 12 + 24 * 19};
 const M = 96;              // margen lateral (4 celdas)
 const COL = 144;           // 12 columnas de 6 celdas
 const ROWY = [108, 252, 396, 540, 684, 828, 972];
-const FS = 300;            // cuerpo de STRATEGY
+const FS = 246;            // cuerpo de STRATEGY
 const BASE = 684;          // línea base sobre una guía
-const WORD = 'STRATEGY';
+const WORD = 'ESTRATEGIA';
 
 export const S07Estrategia = () => {
   const f = useCurrentFrame();
@@ -158,7 +158,7 @@ export const S07Estrategia = () => {
       <svg width={1920} height={1080} style={{position: 'absolute', inset: 0}}>
         <circle cx={dot.x} cy={dot.y} r={dot.r} fill={C.signal} />
       </svg>
-      <div style={{...mono, left: M, top: 60, clipPath: `inset(0 ${100 - mt(0) * 100}% 0 0)`}}>05 — Strategy</div>
+      <div style={{...mono, left: M, top: 60, clipPath: `inset(0 ${100 - mt(0) * 100}% 0 0)`}}>05 — Estrategia</div>
       <div style={{...mono, right: M, top: 60, clipPath: `inset(0 0 0 ${100 - mt(3) * 100}%)`}}>25°30′S 54°36′W</div>
       <div style={{...mono, left: M, top: 1000, clipPath: `inset(0 ${100 - mt(6) * 100}% 0 0)`}}>Sistema · 12 columnas · base 24</div>
       <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 539 * flood, background: C.ink}} />

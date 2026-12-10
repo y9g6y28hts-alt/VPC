@@ -1,0 +1,26 @@
+{
+  "id": "THE-CREATIVE-UNIVERSE",
+  "fps": 30,
+  "duration": 660,
+  "marks": {
+    "dot": 0, "line": 1, "hud": 10, "aperture": 14,
+    "beyond": 44, "the": 54, "ordinary": 62, "sweep": 88, "halftone": 106, "fill": 114,
+    "create": 134, "createWord": 142, "blobSettle": 160, "toCircle": 172, "iris": 180,
+    "design": 184, "designWord": 190, "construct": 196, "rush": 226,
+    "build": 236, "slab1": 238, "slab2": 245, "slab3": 252, "slab4": 259, "slab5": 266, "buildWord": 242, "tilt": 276,
+    "elevate": 286, "elevateWord": 292, "ascend": 300,
+    "stripes": 332,
+    "lens": 348, "lensWord": 352, "lensPass": 366, "lensFill": 400,
+    "universe": 412, "flythrough": 414,
+    "montage": 458, "m1": 460, "m2": 467, "m3": 474, "m4": 481, "m5": 488,
+    "converge": 494, "flatten": 508,
+    "logo": 534, "dotRise": 546, "dotLand": 555, "wordmark": 560, "sheen": 586, "tagline": 596,
+    "end": 660
+  },
+  "scenes": [
+    ["01", "Point", 0], ["02", "Aperture", 14], ["03", "Beyond the ordinary", 44], ["04", "Halftone", 106],
+    ["05", "We create", 134], ["06", "We design", 184], ["07", "We build", 236], ["08", "We elevate", 286],
+    ["09", "Slit scan", 332], ["10", "Perspective", 348], ["11", "Universe", 412], ["12", "Velocity", 458],
+    ["13", "Convergence", 494], ["14", "Overlook", 534], ["15", "Signature", 596]
+  ]
+}

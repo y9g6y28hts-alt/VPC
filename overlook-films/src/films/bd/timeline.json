@@ -1,0 +1,20 @@
+{
+  "id": "BEYOND-DIGITAL",
+  "fps": 30,
+  "duration": 640,
+  "marks": {
+    "dot": 0, "line": 2, "grid": 10, "fly": 16, "flyPeak": 40, "title": 58, "titleLock": 72,
+    "site": 94, "siteLand": 110, "scroll": 116, "sec2": 130, "sec3": 146, "sec4": 162, "flat": 172, "button": 186, "press": 192,
+    "sys": 200, "mod1": 204, "mod2": 209, "mod3": 214, "mod4": 219, "mod5": 224, "mod6": 229, "mod7": 234, "mod8": 239,
+    "links": 236, "pulse": 246, "zoomOut": 268,
+    "brand": 310, "shape2": 322, "mark": 334, "type": 346, "palette": 360, "apps": 372, "isoMatch": 394,
+    "tech": 402, "rotate": 408, "split": 426, "wave": 444, "labels": 432, "rack": 466,
+    "exp": 492, "e2": 508, "e3": 522, "e4": 536, "e5": 552,
+    "logo": 572, "scan": 578, "scanEnd": 598, "icon": 600, "dotLand": 610, "tagline": 612,
+    "end": 640
+  },
+  "scenes": [
+    ["01", "Digital awakening", 0], ["02", "Websites", 94], ["03", "Systems", 200], ["04", "Branding", 310],
+    ["05", "Technology", 402], ["06", "The experience", 492], ["07", "Overlook", 572]
+  ]
+}

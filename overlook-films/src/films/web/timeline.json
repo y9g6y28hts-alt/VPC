@@ -1,0 +1,18 @@
+{
+  "id": "WE-ELEVATE-BRANDS",
+  "fps": 30,
+  "duration": 672,
+  "marks": {
+    "word": 4, "dot": 26, "lift": 40, "wordLock": 64, "tiltUp": 66,
+    "identity": 84, "snap": 100, "grid": 106, "snapEnd": 144, "fly": 168,
+    "perception": 184, "toMetal": 212, "metal": 234, "toGlass": 254, "glass": 276, "dive": 288,
+    "presence": 300, "pan": 304, "rise": 350, "collapse": 384,
+    "evolution": 394, "sphere": 402, "organic": 414, "helix": 426, "contour": 438, "line": 448, "word2": 456, "fall": 476,
+    "effect": 480, "layers": 482, "summit": 540, "aerial": 552,
+    "reveal": 576, "dotRise": 592, "wordmark": 598, "tagline": 610, "end": 672
+  },
+  "scenes": [
+    ["01", "The beginning", 0], ["02", "Identity", 84], ["03", "Perception", 184], ["04", "Digital presence", 300],
+    ["05", "Evolution", 394], ["06", "The Overlook effect", 480], ["07", "Final reveal", 576]
+  ]
+}

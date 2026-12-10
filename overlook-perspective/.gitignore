@@ -1,0 +1,5 @@
+renders/
+node_modules/
+out/
+*.blend1
+__pycache__/

@@ -38,7 +38,29 @@ def write_wav(path, st):
         w.writeframes(b.tobytes())
 
 
+def measure(src, target=-14.0, tp=-1.0):
+    a = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-nostats", "-i", src, "-af", f"loudnorm=I={target}:TP={tp}:LRA=11:print_format=json", "-f", "null", "-"],
+        capture_output=True, text=True,
+    ).stderr
+    return json.loads(a[a.rindex("{") : a.rindex("}") + 1])
+
+
 def loudnorm(src, dst, target=-14.0, tp=-1.0):
+    # Linear normalisation keeps the mix's dynamics, but it cannot raise the level
+    # past the true-peak ceiling. When the transients would clip, shave them first
+    # with a transparent look-ahead limiter so the full gain fits.
+    js = measure(src, target, tp)
+    gain = target - float(js["input_i"])
+    if float(js["input_tp"]) + gain > tp:
+        ceiling = tp - gain - 0.4
+        lim = src.replace(".wav", "-lim.wav")
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", "-i", src, "-af", f"alimiter=limit={10 ** (ceiling / 20):.5f}:level=false:attack=2:release=80:asc=1",
+             "-c:a", "pcm_s24le", lim],
+            check=True,
+        )
+        src = lim
     a = subprocess.run(
         ["ffmpeg", "-hide_banner", "-nostats", "-i", src, "-af", f"loudnorm=I={target}:TP={tp}:LRA=11:print_format=json", "-f", "null", "-"],
         capture_output=True, text=True,

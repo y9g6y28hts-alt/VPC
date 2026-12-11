@@ -1,10 +1,11 @@
 /**
  * Procedencia de cada dato publicable.
  * - confirmado: viene de un documento oficial de MESSUTI (se registra la fuente).
- * - ilustrativo: representación visual sin valor técnico ni comercial.
+ * - ilustrativo: pertenece al modelo conceptual (representación sin valor técnico ni comercial).
+ * - demo: estado comercial de DEMOSTRACIÓN para que el sistema funcione sin datos reales.
  * - pendiente: el dato todavía no existe; nunca se muestra un valor estimado.
  */
-export type Provenance = "confirmado" | "ilustrativo" | "pendiente";
+export type Provenance = "confirmado" | "ilustrativo" | "demo" | "pendiente";
 
 export interface Sourced<T> {
   value: T | null;
@@ -14,19 +15,24 @@ export interface Sourced<T> {
 }
 
 export const confirmed = <T>(value: T, source: string): Sourced<T> => ({ value, provenance: "confirmado", source });
+export const illustrative = <T>(value: T): Sourced<T> => ({ value, provenance: "ilustrativo" });
+export const demo = <T>(value: T): Sourced<T> => ({ value, provenance: "demo" });
 export const pending = <T>(): Sourced<T> => ({ value: null, provenance: "pendiente" });
 
-export const isConfirmed = <T>(s: Sourced<T>): s is Sourced<T> & { value: T } =>
-  s.provenance === "confirmado" && s.value !== null;
+export const isConfirmed = <T>(s: Sourced<T>): s is Sourced<T> & { value: T } => s.provenance === "confirmado" && s.value !== null;
+export const hasValue = <T>(s: Sourced<T>): s is Sourced<T> & { value: T } => s.provenance !== "pendiente" && s.value !== null;
 
 export type UnitStatus = "disponible" | "reservada" | "vendida";
+export type TypologyId = "A" | "C";
+export type UnitLetter = "A" | "B" | "C" | "D";
 
-export interface Unit {
+export interface CatalogUnit {
   code: string;
-  levelId: string;
-  /** Una unidad ilustrativa nunca entra en listados, filtros, contadores ni precios. */
-  provenance: Exclude<Provenance, "pendiente">;
-  typology: Sourced<string>;
+  level: number;
+  letter: UnitLetter;
+  /** Tipología del modelo (para dibujo, 3D y recorridos). */
+  typology: TypologyId;
+  typologyName: Sourced<string>;
   bedrooms: Sourced<number>;
   bathrooms: Sourced<number>;
   areaTotal: Sourced<number>;
@@ -38,7 +44,6 @@ export interface Unit {
   /** Solo se publica si priceAuthorized es true (autorización expresa de MESSUTI). */
   price: Sourced<number>;
   priceAuthorized: boolean;
-  media: UnitMedia;
 }
 
 export interface MediaItem {
@@ -47,33 +52,4 @@ export interface MediaItem {
   width: number;
   height: number;
   source: string;
-}
-
-export interface UnitMedia {
-  gallery: MediaItem[];
-  plan2d: MediaItem | null;
-  plan3d: MediaItem | null;
-  panoramas: { id: string; name: string; src: string; source: string }[];
-}
-
-export const emptyMedia = (): UnitMedia => ({ gallery: [], plan2d: null, plan3d: null, panoramas: [] });
-
-/** Geometría de una planta en coordenadas del lienzo SVG (1000 × 640). */
-export interface PlanShape {
-  id: string;
-  kind: "unidad" | "sector" | "nucleo" | "circulacion";
-  /** Puntos "x,y x,y …" del polígono. */
-  points: string;
-  /** Código de unidad asociado (solo kind = "unidad"). */
-  unitCode?: string;
-  label?: string;
-}
-
-export interface Level {
-  id: string;
-  /** Zona del volumen 3D a la que pertenece. */
-  zone: "base" | "typical" | "crown";
-  order: number;
-  provenance: Exclude<Provenance, "pendiente">;
-  shapes: PlanShape[];
 }

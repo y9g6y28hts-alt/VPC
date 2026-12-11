@@ -1,4 +1,5 @@
-import { confirmed, pending, emptyMedia, type Level, type Sourced, type Unit, type MediaItem } from "@/data/types";
+import { confirmed, demo, illustrative, pending, type CatalogUnit, type MediaItem, type Sourced } from "@/data/types";
+import { TOWER, conceptUnits, typologies } from "@/concept/model";
 
 const BRIEF = "Brief de MESSUTI INVESTMENTS (2026-12-11)";
 
@@ -19,93 +20,57 @@ export const messutiOne = {
   heightMeters: pending<number>(),
   deliveryDate: pending<string>(),
   /** Amenities confirmados (vacío hasta recibir la lista oficial). */
-  amenities: [] as { id: string; name: Sourced<string>; media: MediaItem[] }[],
+  amenities: [] as { id: string; name: Sourced<string>; text: Sourced<string>; media: MediaItem[] }[],
   /** Fotos de avance de obra con fecha real. */
-  constructionUpdates: [] as { date: string; media: MediaItem[] }[],
+  constructionUpdates: [] as { date: string; caption: Sourced<string>; media: MediaItem[] }[],
+  /** Puntos de interés verificados (vacío hasta confirmarlos). */
+  pointsOfInterest: [] as { id: string; name: string; lat: number; lng: number; category: string; source: string }[],
   media: {
     exterior: [] as MediaItem[],
     interior: [] as MediaItem[],
+    panoramas: [] as { id: string; name: string; src: string; source: string }[],
     video: null as null | { src: string; poster: string; source: string },
     brochure: null as null | { href: string; source: string },
   },
   /** Unidades confirmadas (vacío hasta recibir la tabla oficial). */
-  units: [] as Unit[],
-  /** Plantas oficiales (vacío hasta recibir los planos). */
-  levels: [] as Level[],
+  units: [] as CatalogUnit[],
 };
 
-/* ------------------------------------------------------------------ */
-/*  Esquema ilustrativo: NO representa la distribución de MESSUTI ONE.  */
-/* ------------------------------------------------------------------ */
+export type DataMode = "oficial" | "demo";
 
-const CORE = "460,230 540,230 540,390 460,390";
-const CORRIDOR = "140,290 860,290 860,330 140,330";
-
-export const illustrativeLevels: Level[] = [
-  {
-    id: "planta-baja",
-    zone: "base",
-    order: 0,
-    provenance: "ilustrativo",
-    shapes: [
-      { id: "s1", kind: "sector", points: "140,110 460,110 460,530 140,530", label: "1" },
-      { id: "s2", kind: "sector", points: "540,110 860,110 860,530 540,530", label: "2" },
-      { id: "c", kind: "circulacion", points: "460,110 540,110 540,530 460,530" },
-      { id: "n", kind: "nucleo", points: CORE },
-    ],
-  },
-  {
-    id: "nivel-tipo",
-    zone: "typical",
-    order: 1,
-    provenance: "ilustrativo",
-    shapes: [
-      { id: "c", kind: "circulacion", points: CORRIDOR },
-      { id: "A", kind: "unidad", unitCode: "A", points: "140,110 500,110 500,230 460,230 460,290 140,290" },
-      { id: "B", kind: "unidad", unitCode: "B", points: "500,110 860,110 860,290 540,290 540,230 500,230" },
-      { id: "C", kind: "unidad", unitCode: "C", points: "140,330 460,330 460,390 500,390 500,530 140,530" },
-      { id: "D", kind: "unidad", unitCode: "D", points: "540,330 860,330 860,530 500,530 500,390 540,390" },
-      { id: "n", kind: "nucleo", points: CORE },
-    ],
-  },
-  {
-    id: "coronamiento",
-    zone: "crown",
-    order: 2,
-    provenance: "ilustrativo",
-    shapes: [
-      { id: "c", kind: "circulacion", points: CORRIDOR },
-      { id: "E", kind: "unidad", unitCode: "E", points: "140,110 500,110 500,230 460,230 460,290 140,290 140,330 460,330 460,390 500,390 500,530 140,530" },
-      { id: "F", kind: "unidad", unitCode: "F", points: "500,110 860,110 860,530 500,530 500,390 540,390 540,230 500,230" },
-      { id: "n", kind: "nucleo", points: CORE },
-    ],
-  },
-];
-
-const illustrativeUnit = (code: string, levelId: string): Unit => ({
-  code,
-  levelId,
-  provenance: "ilustrativo",
-  typology: pending(),
-  bedrooms: pending(),
-  bathrooms: pending(),
-  areaTotal: pending(),
-  areaCovered: pending(),
-  areaSemiCovered: pending(),
-  areaUncovered: pending(),
-  orientation: pending(),
-  status: pending(),
-  price: pending(),
-  priceAuthorized: false,
-  media: emptyMedia(),
-});
-
-export const illustrativeUnits: Unit[] = illustrativeLevels.flatMap((level) =>
-  level.shapes.filter((s) => s.kind === "unidad" && s.unitCode).map((s) => illustrativeUnit(s.unitCode!, level.id)),
-);
-
-/** Plantas y unidades que usa el explorador: oficiales si existen, si no el esquema ilustrativo. */
-export function explorerData(): { levels: Level[]; units: Unit[]; illustrative: boolean } {
-  if (messutiOne.levels.length > 0) return { levels: messutiOne.levels, units: messutiOne.units, illustrative: false };
-  return { levels: illustrativeLevels, units: illustrativeUnits, illustrative: true };
+/** Unidades del modelo conceptual: estados de DEMOSTRACIÓN, programa ilustrativo, medidas y precio pendientes. */
+function demoUnits(): CatalogUnit[] {
+  return conceptUnits.map((u) => {
+    const t = typologies[u.typology];
+    return {
+      code: u.code,
+      level: u.level,
+      letter: u.letter,
+      typology: u.typology,
+      typologyName: illustrative(`Tipo ${u.typology}`),
+      bedrooms: illustrative(t.bedrooms),
+      bathrooms: illustrative(t.bathrooms),
+      areaTotal: pending(),
+      areaCovered: pending(),
+      areaSemiCovered: pending(),
+      areaUncovered: pending(),
+      orientation: pending(),
+      status: demo(u.demoStatus),
+      price: pending(),
+      priceAuthorized: false,
+    };
+  });
 }
+
+/** Catálogo que usa el showroom: oficial si existe; si no, el modelo conceptual en modo demostración. */
+export function catalog(): { mode: DataMode; units: CatalogUnit[]; levels: number[] } {
+  if (messutiOne.units.length > 0) {
+    const levels = [...new Set(messutiOne.units.map((u) => u.level))].sort((a, b) => a - b);
+    return { mode: "oficial", units: messutiOne.units, levels: [0, ...levels.filter((l) => l > 0)] };
+  }
+  return { mode: "demo", units: demoUnits(), levels: Array.from({ length: TOWER.residentialLevels + 1 }, (_, i) => i) };
+}
+
+export const levelSlug = (n: number) => (n === 0 ? "pb" : String(n).padStart(2, "0"));
+export const levelFromSlug = (s: string) => (s === "pb" ? 0 : /^\d{2}$/.test(s) ? Number(s) : NaN);
+export const findUnit = (code: string) => catalog().units.find((u) => u.code === code.toUpperCase()) ?? null;

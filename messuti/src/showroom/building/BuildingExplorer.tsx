@@ -49,6 +49,18 @@ export function BuildingExplorer({
   const navigate = useWipeNavigate();
   const byLevel = new Map(levels.map((l) => [l.level, l]));
   const selectedRef = useRef<number | null>(null);
+  const railList = useRef<HTMLOListElement>(null);
+
+  // El selector sigue la selección hecha sobre la torre: en celular y tablet no entran todos los niveles a la vez
+  useEffect(() => {
+    const list = railList.current;
+    const item = list?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!list || !item || list.scrollHeight <= list.clientHeight) return;
+    const l = list.getBoundingClientRect();
+    const r = item.getBoundingClientRect();
+    if (r.top >= l.top + 8 && r.bottom <= l.bottom - 8) return;
+    list.scrollBy({ top: r.top + r.height / 2 - (l.top + l.height / 2), behavior: prefersReducedMotion() ? "instant" : "smooth" });
+  }, [selected]);
   selectedRef.current = selected;
 
   const frameLevel = useCallback((level: number | null) => {
@@ -342,10 +354,28 @@ export function BuildingExplorer({
         />
         <div ref={veil} className="bx__veil" aria-hidden="true" />
         {status === "ready" && (
-          <div ref={tags} className="bx__tags" aria-hidden="true">
-            <span data-zone="crown">{t.building.zones.crown}</span>
-            <span data-zone="residential">{t.building.zones.residential}</span>
-            <span data-zone="ground">{t.building.zones.ground}</span>
+          <div ref={tags} className="bx__tags">
+            <span data-zone="crown" aria-hidden="true">{t.building.zones.crown}</span>
+            <a
+              data-zone="residential"
+              href={`${base}/unidades`}
+              onClick={(e) => {
+                e.preventDefault();
+                navigate(`${base}/unidades`);
+              }}
+            >
+              {t.building.zones.residential}
+            </a>
+            <a
+              data-zone="ground"
+              href={`${base}/pisos/pb`}
+              onClick={(e) => {
+                e.preventDefault();
+                navigate(`${base}/pisos/pb`);
+              }}
+            >
+              {t.building.zones.ground}
+            </a>
           </div>
         )}
         {tipLevel && (
@@ -490,7 +520,7 @@ export function BuildingExplorer({
       )}
 
       <nav className="bx__rail" aria-label={t.building.rail}>
-        <ol>
+        <ol ref={railList}>
           {[...levels].reverse().map((l) => {
             const avail = count(l, "disponible");
             return (

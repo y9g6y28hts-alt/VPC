@@ -116,7 +116,8 @@ export function Unit3D({
           const z = Number(node.dataset.z);
           const y = Number(node.dataset.y ?? 0.05);
           const s = c.screenPoint(x, y, z, stage.width, stage.height);
-          const near = node.dataset.kind === "spot" && s.distance < 0.6;
+          // en el recorrido, la etiqueta del ambiente donde uno está parado no tapa la vista
+          const near = (node.dataset.kind === "spot" && s.distance < 0.6) || (node.dataset.kind === "room" && c.mode === "eye" && s.distance < 1.6);
           const hide =
             s.hidden ||
             near ||
@@ -384,7 +385,6 @@ export function Unit3D({
               </button>
             ))}
         {status === "ready" &&
-          !tour &&
           roomLabels.map((r) => {
             const c = rectCenter(r.rect);
             return (
@@ -394,7 +394,7 @@ export function Unit3D({
                 data-kind="room"
                 data-x={mx(c.x)}
                 data-z={c.y}
-                data-y="1.2"
+                data-y={tour ? "1.9" : "1.2"}
                 aria-hidden="true"
               >
                 {t.unit.rooms[r.name]}

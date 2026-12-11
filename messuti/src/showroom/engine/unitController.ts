@@ -50,7 +50,7 @@ export class UnitController implements Controller {
   private hemi = new THREE.HemisphereLight("#fff4e8", "#e6d8c4", 1);
   private city = new THREE.Group();
   private catcher: THREE.Mesh;
-  private studioColor = new THREE.Color("#e9e6e0");
+  private studioColor = new THREE.Color("#dedad2");
   private roomEnv: THREE.Texture;
   private skyEnv: THREE.Texture;
   private raycaster = new THREE.Raycaster();

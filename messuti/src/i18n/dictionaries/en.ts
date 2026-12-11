@@ -203,6 +203,7 @@ const en: Dictionary = {
         whatsapp: "WhatsApp",
         share: "Copy link",
         shared: "Link copied",
+        shareUnit: "Share",
         close: "Close sheet",
         prev: "Previous residence",
         next: "Next residence",

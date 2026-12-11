@@ -7,6 +7,7 @@ import { catalog, findUnit, levelSlug } from "@/content/messuti-one";
 import { consultHref, galleryFor, isMirrored, levelLabel, programOf, whatsappHref } from "@/showroom/server";
 import { UnitViewer } from "@/showroom/unit/UnitViewer";
 import { vistas, type Vista } from "@/showroom/media";
+import { ShareButton } from "@/showroom/ui/ShareButton";
 import { UnitPanel } from "@/showroom/unit/UnitPanel";
 import { Arrow, SourcedValue, StatusChip } from "@/showroom/ui/bits";
 
@@ -123,11 +124,14 @@ export default async function UnitPage({ params, searchParams }: PageProps<"/[la
           <Link className="btn btn--accent" href={consultHref(base, u, s, demo)}>
             {s.unit.actions.consult} <Arrow />
           </Link>
-          {wa && (
-            <a className="btn btn--ghost" href={wa} target="_blank" rel="noopener noreferrer">
-              {s.unit.actions.whatsapp}
-            </a>
-          )}
+          <div className="unit-panel__row">
+            {wa && (
+              <a className="btn btn--ghost" href={wa} target="_blank" rel="noopener noreferrer">
+                {s.unit.actions.whatsapp}
+              </a>
+            )}
+            <ShareButton label={s.unit.actions.shareUnit} done={s.unit.actions.shared} title={`${s.unit.name} ${u.code} · MESSUTI ONE`} />
+          </div>
         </div>
         <nav className="unit-panel__pager" aria-label={s.unit.name}>
           <Link href={`${base}/unidades/${prev.code}`} rel="prev">

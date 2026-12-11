@@ -159,6 +159,11 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   border: 1px solid var(--accent); transform: rotate(45deg);
 }
 .seal--dark { color: var(--graphite); }
+/* En celular la letra de servicio no baja de 12 px: los rótulos de veracidad tienen que leerse */
+@media (max-width: 860px) {
+  :root { --fs-eyebrow: 0.75rem; }
+  .seal { font-size: 0.75rem; }
+}
 
 .chip {
   display: inline-flex; align-items: center; gap: 0.4rem;
@@ -215,5 +220,6 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .lead-form__context { font-size: var(--fs-small); color: var(--sand); }
 @media (max-width: 640px) { .lead-form__grid { grid-template-columns: 1fr; } }
 
-@keyframes rise { from { transform: translateY(105%); } to { transform: none; } }
+/* La portada arranca con la línea ya asomada: el texto se pinta en el primer cuadro (carga percibida y LCP) y sigue subiendo */
+@keyframes rise { from { transform: translateY(62%); } to { transform: none; } }
 @keyframes fadeup { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }

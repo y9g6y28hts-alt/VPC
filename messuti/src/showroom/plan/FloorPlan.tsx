@@ -90,6 +90,7 @@ export function FloorPlan({ base, level, levelLabel, units, demo, t, initialSele
     let last: { x: number; y: number } | null = null;
     let pinch = 0;
     let moved = 0;
+    let hitDownAt = -1e9; // último toque sobre una unidad: el doble clic que sigue es selección, no zoom
     const onWheel = (e: WheelEvent) => {
       if (!e.ctrlKey && Math.abs(e.deltaY) < 1) return;
       e.preventDefault();
@@ -99,6 +100,7 @@ export function FloorPlan({ base, level, levelLabel, units, demo, t, initialSele
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       last = { x: e.clientX, y: e.clientY };
       moved = 0;
+      if ((e.target as Element | null)?.closest(".plan__hit")) hitDownAt = e.timeStamp;
       if (pointers.size === 2) {
         const [a, b] = [...pointers.values()];
         pinch = Math.hypot(a!.x - b!.x, a!.y - b!.y);
@@ -137,6 +139,18 @@ export function FloorPlan({ base, level, levelLabel, units, demo, t, initialSele
         e.preventDefault();
       }
     };
+    // doble toque / doble clic: alterna entre acercar al punto y el encuadre completo
+    const onDouble = (e: MouseEvent) => {
+      e.preventDefault();
+      // sobre una unidad el gesto ya es selección: el doble clic no debe además mover la planta.
+      // Se mira el primer toque, porque al abrirse la ficha la planta se reacomoda bajo el cursor.
+      if ((e.target as Element | null)?.closest(".plan__hit") || e.timeStamp - hitDownAt < 600) return;
+      if (view.current.s > 1.2) {
+        view.current = { s: 1, x: 0, y: 0 };
+        apply(true);
+      } else zoomAt(2.2, e.clientX, e.clientY);
+    };
+    vp.addEventListener("dblclick", onDouble);
     vp.addEventListener("wheel", onWheel, { passive: false });
     vp.addEventListener("pointerdown", onDown);
     vp.addEventListener("pointermove", onMove);
@@ -144,6 +158,7 @@ export function FloorPlan({ base, level, levelLabel, units, demo, t, initialSele
     vp.addEventListener("pointercancel", onUp);
     vp.addEventListener("click", onClickCapture, true);
     return () => {
+      vp.removeEventListener("dblclick", onDouble);
       vp.removeEventListener("wheel", onWheel);
       vp.removeEventListener("pointerdown", onDown);
       vp.removeEventListener("pointermove", onMove);

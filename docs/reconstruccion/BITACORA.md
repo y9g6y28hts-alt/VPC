@@ -1,5 +1,141 @@
 # Bitácora de ejecución — MESSUTI
 
+## Entrega 2 · 2026-12-11 · Showroom unificado V1 + V2 + V3 (documento maestro, fases A a G)
+
+Grabación: `recorrido-entrega-2.mp4` (5:43). Matriz de correspondencia: `MATRIZ-CORRESPONDENCIA.md`. Comparativas lado a lado: `comparativas/` (30 imágenes).
+
+### Qué se reconstruyó
+
+La entrega 1 mostraba bloques y cajas abstractas donde las referencias mostraban arquitectura. La entrega 2 reemplaza esa base por un **modelo conceptual de demostración** coherente en todo el showroom: la misma torre, las mismas plantas y las mismas unidades en el relato, el edificio, la planta, la ficha, la galería, el recorrido y el listado. Está rotulado en cada pantalla como "Modelo conceptual de demostración" y se reemplaza por los datos oficiales sin rehacer la interfaz.
+
+| Experiencia | Origen | Qué hay hoy |
+|---|---|---|
+| Intro de marca | V1 | Línea, letras MESSUTI, "One" y cortina que se abre cuando la escena está lista. Se puede saltear y no se repite en la sesión |
+| Relato por scroll | V1 | Torre al atardecer → acercamiento → corte de la torre → maqueta que gira y gana materiales → 5 ambientes con tarjeta de datos → salida hacia el edificio. Reversible |
+| Edificio | V2 + V3 | Torre 3D en su entorno, día / atardecer / noche, girar y acercar, selector de niveles con barra de estados, panel de nivel con mini planta, teclado, etiquetas de zona que navegan |
+| Transición | V2 | Cortina de color de marca (~0,6 s) del edificio a la planta |
+| Planta | V3 + V2 | Planta dibujada con muros, aberturas, mobiliario, núcleo, escaleras y ascensores; unidades por estado; píldoras; previsualización al pasar; ficha rápida con enlace propio; zoom, arrastre, pellizco y doble clic; planta baja con hall, columnas y marquesina |
+| Ficha de unidad | V2 + V3 | Datos con procedencia, galería, planta 3D, plano 2D amoblado, recorrido en tiempo real con puntos en el piso, mini plano con cono de visión, tira de ambientes, compartir, consultar con contexto, aviso legal |
+| Unidad modelo | V2 | Recorrido de las tipologías A y C |
+| Listado | V3 | Resumen por tipología, grilla con planta, filtros combinables en la URL |
+| Ubicación | V2 | Mapa vectorial propio con vuelo País → Itapúa → Encarnación, río Paraná y distancias en línea recta |
+| Menú lateral | V2 | Íconos, activo resaltado, etiquetas "Conceptual" y "Pendiente", idiomas |
+| Secciones pendientes | V2 | Amenities, avance de obra, video y brochure: páginas diseñadas que dicen qué material falta. No inventan contenido |
+| Consultas | V2 + V3 | Formulario real con validación en servidor; llega con la unidad como contexto |
+| Sonido | V2 | Ambiente sintetizado, apagado por defecto, con botón |
+
+### Estado de F01–F41
+
+Detalle por funcionalidad, con referencia, implementación, verificación y diferencia, en `MATRIZ-CORRESPONDENCIA.md`.
+
+| Estado | Cantidad | Qué significa |
+|---|---|---|
+| Reproducido | 20 | Existe y funciona igual o mejor que en la referencia |
+| Conceptual | 11 (+1 mixta) | Funciona sobre el modelo conceptual, rotulado en pantalla |
+| Adaptado | 5 | Cambia la forma por una razón documentada (por ejemplo, plano sin medidas hasta tener el oficial) |
+| Preparado | 4 (+1 mixta) | El módulo existe pero espera material oficial (amenities, avance de obra, WhatsApp, aviso legal) |
+
+### Pruebas realizadas (sobre la compilación de producción)
+
+| Prueba | Resultado |
+|---|---|
+| TypeScript estricto (`tsc --noEmit`) | Sin errores |
+| Pruebas unitarias (vitest) | 19/19: filtros y contadores, procedencia de datos, puntos del recorrido dentro de su ambiente, línea de tiempo del relato, imágenes presentes, mismas claves en ES/EN/PT |
+| Compilación | 317 páginas estáticas, sin errores ni advertencias |
+| `npm audit` | 0 vulnerabilidades |
+| Enlaces internos (rastreo de ES, EN y PT) | 1407 URLs, todas 200, 0 rotas |
+| Rutas inexistentes | 404 correcto en niveles, unidades y secciones que no existen |
+| Consola del navegador | 24 rutas sin errores ni advertencias (solo avisos del 3D por software de esta máquina) |
+| Interacción en escritorio | 31/31: rueda, encuadre, doble clic, arrastre, previsualización, ficha, URL, Escape, selector de nivel; selector del edificio, flechas, vista noche, "Ver planta"; galería con botón y teclado; pestañas en la URL; compartir; tira y puntos del recorrido; filtros y limpiar; mapa; sonido; cambio de idioma conservando la sección |
+| Interacción en celular (iPhone 13 emulado, táctil) | 13/13: menú, toque en unidad, ficha como hoja inferior, cerrar, selector de nivel deslizable, panel de nivel, deslizar la galería, pestañas, formulario sin desborde y con validación |
+| Ancho en celular (390 px) | 16 rutas sin desborde horizontal |
+| Movimiento reducido | El relato se muestra estático y sin intro |
+| Sin WebGL | Portada con póster fijo; edificio, planta 3D y unidad modelo con imagen y mensaje; las herramientas 3D se ocultan |
+| Formularios (corporativo y showroom) | Envío vacío: 4 errores. Envío válido sin Supabase: "no disponible", sin simular éxito. Envío demasiado rápido: rechazado. Correo inválido: campo marcado. En los tres casos de fallo se conserva lo escrito. En desarrollo, el envío válido muestra la confirmación y guarda la consulta con el contexto de la unidad |
+
+**Lighthouse (celular, 4G simulado)**
+
+| Página | Rendimiento | Accesibilidad | Buenas prácticas | LCP | CLS |
+|---|---|---|---|---|---|
+| Corporativo `/es` | 92–95 | 100 | 100 | 2,8–3,3 s (simulado; medido sin red lenta: 0,12 s) | 0 |
+| Planta `/pisos/07` | 97 | 100 | 100 | 2,6 s | 0 |
+| Listado `/unidades` | 94 | 100 | 100 | 2,7 s | 0 |
+| Ficha `/unidades/07B` | 95 | 100 | 100 | 2,9 s | 0 |
+| Ubicación | 95 | 100 | 100 | 2,9 s | 0 |
+| Portada y edificio (3D) | 60–62 | 100 | 100 | — | 0 |
+
+SEO da 66–69 solo porque el sitio está en `noindex` hasta el lanzamiento. Las páginas 3D no se pueden medir acá: esta máquina no tiene placa de video y dibuja WebGL por software, lo que dispara el tiempo de bloqueo. **Hay que medirlas en un iPhone y un Android reales.**
+
+### Problemas encontrados y corregidos en esta entrega
+
+| Problema | Corrección |
+|---|---|
+| La ficha de unidad daba error 500 (una constante importada desde un componente de cliente) | Constante movida a un módulo compartido |
+| El logotipo se perdía sobre escenas claras | El tono de la barra sigue a la escena |
+| En celular, la planta ensanchaba la página a 964 px | Grilla con columnas que pueden achicarse |
+| En celular, la torre quedaba demasiado cerca y tapaba la interfaz | Encuadre propio para pantallas verticales |
+| Los nombres de ambientes desbordaban en planos chicos | Ajuste del texto a dos líneas y tamaño según el ambiente |
+| El mapa ubicaba Posadas a 2 km y cortaba etiquetas en celular | Coordenadas de referencia corregidas (Posadas 5 km) y controles reubicados |
+| El formulario corporativo mostraba "Gracias" ante un envío vacío y rápido | La validación corre antes que la trampa de tiempo; un envío demasiado rápido ya no finge éxito |
+| Sin WebGL quedaban visibles botones que no hacían nada | Se ocultan cuando el 3D no está disponible |
+| El doble clic sobre una unidad la abría y además movía la planta | Sobre una unidad, el doble clic solo selecciona |
+| En celular, el selector de niveles de la planta no dejaba llegar del 08 al 18 | Dirección de desborde corregida; el nivel actual se centra al entrar |
+| El selector del edificio no seguía la selección hecha sobre la torre | Se desplaza hasta el nivel elegido |
+| En celular, el 72 % del texto de la planta medía menos de 12 px | Rótulos y sellos a 12 px en celular; sellos de la planta reubicados |
+| `aria-label` en un `div` sin rol (intro) | Rol `img` |
+| En páginas de contenido, el texto pasaba por detrás del menú sin separación | Franja degradada al desplazarse (no en el relato) |
+| El título corporativo arrancaba oculto y demoraba la pintura principal | Arranca asomado y sigue subiendo |
+| Tras un envío fallido ("no disponible", correo inválido o envío rápido) el formulario se vaciaba y se perdía lo escrito | Envío propio del formulario: lo escrito se conserva; solo un envío exitoso lo reemplaza por la confirmación |
+
+Los problemas de la entrega 1 frente a las referencias y cómo se corrigieron están en la sección 3 de la matriz, con comparativas `e1-*`.
+
+### Diferencias con las referencias (resumen)
+
+- **Arquitectura**: la torre, las plantas y las unidades son un modelo conceptual. No se usaron las plantas de Palmera Golf ni de Urubó.
+- **Datos**: estados "Demo"; superficies, orientación y precio "A confirmar"; sin precios publicados.
+- **360°**: el recorrido es en tiempo real sobre el modelo y lo dice en pantalla. El visor de panorámicas espera fotos reales.
+- **Plano 2D**: sin medidas hasta tener el plano oficial.
+- **Popup de unidad**: panel lateral en vez de popup centrado, para no tapar la planta.
+- **Brújula**: no se muestra; la orientación no está confirmada.
+- **Amenities, avance de obra, video, brochure**: páginas en espera, sin contenido inventado.
+- **Mapa**: el marcador es el centro de Encarnación, no la dirección del edificio, y no hay puntos de interés sin verificar.
+
+### Recursos oficiales que faltan (por prioridad)
+
+1. **Planos oficiales**: planta tipo de cada nivel, planta baja, cortes y fachadas (PDF o DWG). Con esto se redibujan las plantas reales, la planta 3D y la maqueta.
+2. **Tabla de unidades**: código, nivel, tipología, dormitorios, baños, superficies, orientación, estado y, si se autoriza, precio.
+3. **Marca**: logotipo vectorial, colores y tipografías oficiales. Hoy todo es provisional.
+4. **Renders y fotografías** de fachada, interiores y amenities.
+5. **Panorámicas 360°** (equirrectangulares) para el visor.
+6. **Modelo 3D** del edificio (IFC, FBX, GLB o SketchUp), si existe.
+7. **Dirección exacta** y coordenadas; puntos de interés verificados.
+8. **Lista de amenities** aprobada.
+9. **Fotos de obra fechadas**.
+10. **Video y brochure** del proyecto.
+11. **Número de WhatsApp** comercial y correo de recepción.
+12. **Textos legales**: aviso de la ficha y política de privacidad, validados por asesoría legal.
+13. **Credenciales de Supabase** (proyecto creado por MESSUTI) para que el formulario guarde las consultas.
+
+### Decisiones que requieren aprobación
+
+| Tema | Propuesta |
+|---|---|
+| Modo demostración en el lanzamiento | Hoy se muestran 72 unidades del modelo conceptual con estados "Demo", rotulados. Antes del lanzamiento público: reemplazarlas por la tabla oficial, u ocultar listado y estados hasta tenerla |
+| Supabase | Crear el proyecto para las consultas (el plan gratuito alcanza). Sin esto, en producción el formulario no envía |
+| Administración de contenido | Sanity (plan gratuito) o el panel de Supabase |
+| Mapa | Queda el mapa vectorial propio, sin costo ni cuenta externa. MapLibre con MapTiler solo si se quiere imagen satelital (pago según uso) |
+| Textos corporativos provisionales | Lema del brief y 4 principios redactados como intención, sin hechos. Validar o reemplazar |
+| Indexación | `noindex` hasta el lanzamiento |
+
+### Qué falta (sin depender de material)
+
+- Medición de fluidez en iPhone y Android reales.
+- Administración de contenido (pendiente de la decisión anterior).
+- Cabecera CSP y auditoría de seguridad formal antes del lanzamiento.
+- El límite de consultas por IP vive en la memoria del servidor: con varias instancias en Vercel conviene moverlo a Supabase.
+
+---
+
 ## Entrega 1 · 2026-12-11 · Etapas 2 y 3 (base + reconstrucción con esquema ilustrativo)
 
 ### Qué se completó

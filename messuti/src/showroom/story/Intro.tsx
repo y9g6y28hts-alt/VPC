@@ -80,7 +80,7 @@ export function Intro({ t, ready }: { t: Dictionary["showroom"]; ready: boolean 
       <div className="intro__half intro__half--bottom" />
       <div className="intro__content">
         <p className="intro__meta eyebrow">{t.intro.line1}</p>
-        <div className="intro__word" aria-label="MESSUTI">
+        <div className="intro__word" role="img" aria-label="MESSUTI">
           {"MESSUTI".split("").map((ch, i) => (
             <span key={i} aria-hidden="true">
               {ch}

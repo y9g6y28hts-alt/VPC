@@ -201,6 +201,7 @@ const es = {
         whatsapp: "WhatsApp",
         share: "Copiar enlace",
         shared: "Enlace copiado",
+        shareUnit: "Compartir",
         close: "Cerrar ficha",
         prev: "Unidad anterior",
         next: "Unidad siguiente",

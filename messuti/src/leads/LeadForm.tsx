@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/types";
@@ -48,7 +48,18 @@ export function LeadForm({ locale, t, defaultInterest = "general", context = "",
       : null;
 
   return (
-    <form action={action} className="lead-form" noValidate aria-describedby={generalError ? `${id}-status` : undefined}>
+    <form
+      className="lead-form"
+      noValidate
+      aria-describedby={generalError ? `${id}-status` : undefined}
+      // Envío propio: con la acción en el atributo, React vacía el formulario al terminar
+      // y quien recibe "no disponible" o un error perdería lo que escribió.
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => action(data));
+      }}
+    >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="context" value={context} />
       <input type="hidden" name="path" value={pathname ?? ""} />

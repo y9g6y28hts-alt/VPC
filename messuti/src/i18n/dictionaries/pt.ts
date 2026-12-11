@@ -203,6 +203,7 @@ const pt: Dictionary = {
         whatsapp: "WhatsApp",
         share: "Copiar link",
         shared: "Link copiado",
+        shareUnit: "Compartilhar",
         close: "Fechar ficha",
         prev: "Unidade anterior",
         next: "Próxima unidade",

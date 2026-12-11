@@ -124,11 +124,20 @@ export function ShowroomChrome({ locale, t, menu }: Props) {
   };
   useEffect(() => () => soundOff(), []);
 
+  // Al desplazarse en páginas de contenido, una franja degradada separa el menú del texto que pasa por detrás
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 24);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, [pathname]);
+
   const isActive = (href: string) => (href === base || href === `/${locale}` ? pathname === href : pathname?.startsWith(href));
 
   return (
     <>
-      <header className="sr-chrome">
+      <header className="sr-chrome" data-scrolled={scrolled || undefined}>
         <div className="sr-chrome__start">
           <button ref={toggle} className="sr-menu-btn" aria-label={t.common.menu} aria-expanded={open} aria-controls="side-menu" onClick={() => setOpen(true)}>
             <span className="sr-menu-btn__lines" aria-hidden="true">

@@ -6,6 +6,7 @@ import { pageMetadata } from "@/lib-site";
 import { catalog, levelFromSlug, levelSlug } from "@/content/messuti-one";
 import { consultHref, levelLabel } from "@/showroom/server";
 import { FloorPlan } from "@/showroom/plan/FloorPlan";
+import { RailFocus } from "@/showroom/plan/RailFocus";
 import { Seal, StatusChip } from "@/showroom/ui/bits";
 
 export const dynamicParams = false;
@@ -129,6 +130,7 @@ export default async function FloorPage({ params, searchParams }: PageProps<"/[l
       />
 
       <nav className="level-rail" aria-label={s.floor.selector}>
+        <RailFocus level={level} />
         <ol>
           {[...levels].reverse().map((l) => {
             const lu = all.filter((u) => u.level === l);

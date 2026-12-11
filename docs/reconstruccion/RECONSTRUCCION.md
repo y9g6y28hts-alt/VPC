@@ -1,6 +1,8 @@
 # MESSUTI — Documento técnico y visual de reconstrucción (Fase 1)
 
 Estado: **análisis completo de las 3 grabaciones entregadas. No se escribió código.**
+
+> Actualización: la dirección definitiva (conservar todas las funcionalidades de V1, V2 y V3 en MESSUTI ONE) está en [`MESSUTI-ONE-DIRECCION.md`](MESSUTI-ONE-DIRECCION.md).
 Fecha del análisis: 2026-12-11.
 
 Método: los tres videos se revisaron completos con extracción de cuadros (V1 cada 0,5 s; V2 y V3 cada 1 s), hojas de contacto con timestamp, cuadros en resolución completa para los detalles de interfaz y detección automática de cortes de escena para medir transiciones. Las capturas están en `capturas/` (nombre = video + timestamp + sección) y las hojas de contacto en `hojas-de-contacto/`.

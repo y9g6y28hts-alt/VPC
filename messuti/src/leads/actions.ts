@@ -6,11 +6,11 @@ import { allow } from "./rate-limit";
 import { ipFingerprint, storeLead } from "./store";
 
 export async function submitLead(_prev: LeadResult | null, form: FormData): Promise<LeadResult> {
-  // Antispam: campo trampa y tiempo mínimo de llenado. Al bot se le responde "ok" sin guardar nada.
+  // Antispam 1: campo trampa (invisible para personas). Al bot se le responde "ok" sin guardar nada.
   if (String(form.get("website") ?? "") !== "") return { ok: true };
-  const startedAt = Number(form.get("startedAt"));
-  if (!Number.isFinite(startedAt) || Date.now() - startedAt < MIN_FILL_MS) return { ok: true };
 
+  // La validación va antes de la trampa de tiempo: una persona que envía el formulario vacío o incompleto
+  // siempre ve qué falta; nunca recibe un "gracias" que no corresponde.
   const parsed = leadSchema.safeParse({
     name: form.get("name") ?? "",
     email: form.get("email") ?? "",
@@ -29,6 +29,11 @@ export async function submitLead(_prev: LeadResult | null, form: FormData): Prom
     );
     return fields.length ? { ok: false, reason: "validation", fields } : { ok: false, reason: "generic" };
   }
+
+  // Antispam 2: tiempo mínimo de llenado. Un envío válido demasiado rápido no se guarda y se informa como
+  // error genérico (no como éxito), para que una persona con autocompletado pueda reintentar.
+  const startedAt = Number(form.get("startedAt"));
+  if (!Number.isFinite(startedAt) || Date.now() - startedAt < MIN_FILL_MS) return { ok: false, reason: "generic" };
 
   const h = await headers();
   const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";

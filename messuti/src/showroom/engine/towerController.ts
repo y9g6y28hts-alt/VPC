@@ -141,6 +141,12 @@ export class TowerController implements Controller {
     return { x: ((best.x + 1) / 2) * width, y: ((1 - best.y) / 2) * height, visible: best.z < 1 };
   }
 
+  /** Proyección de un punto del mundo a píxeles de pantalla. */
+  project(x: number, y: number, z: number, width: number, height: number) {
+    const v = new THREE.Vector3(x, y, z).project(this.camera);
+    return { x: ((v.x + 1) / 2) * width, y: ((1 - v.y) / 2) * height, visible: v.z < 1 && v.z > -1 };
+  }
+
   setHighlight(level: number | null, kind: "selected" | "hover") {
     this.world.setLevelHighlight(level, kind);
     this.stage.invalidate();

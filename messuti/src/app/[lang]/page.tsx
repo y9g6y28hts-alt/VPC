@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib-site";
 import { SiteHeader } from "@/corporate/SiteHeader";
 import { SiteFooter } from "@/corporate/SiteFooter";
 import { FacadeLines } from "@/corporate/FacadeLines";
-import { TowerElevation } from "@/corporate/TowerElevation";
+import Image from "next/image";
 import { Reveal, Lines } from "@/motion/Reveal";
 import { LeadForm } from "@/leads/LeadForm";
 import "@/corporate/corporate.css";
@@ -87,8 +87,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             </header>
             <Link href={`/${lang}/messuti-one`} className="c-project" data-fade>
               <div className="c-project__media">
-                <TowerElevation />
-                <span className="seal c-project__seal">{t.common.illustrative}</span>
+                <Image className="tower-elev" src="/renders/tower-dusk.webp" alt="" fill sizes="(max-width: 900px) 100vw, 58vw" />
+                <span className="seal c-project__seal">{t.showroom.seals.concept}</span>
               </div>
               <div className="c-project__body">
                 <span className="eyebrow">{c.oneLocation}</span>

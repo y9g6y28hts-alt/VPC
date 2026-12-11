@@ -197,7 +197,7 @@ export const typologyA: Typology = {
     { id: "kitchen", room: "kitchen", x: 4.6, y: 6.75, look: -15 },
     { id: "balcony", room: "balcony", x: 3.3, y: -0.7, look: 0 },
     { id: "bed1", room: "bedroomMain", x: 6.6, y: 3.6, look: 60 },
-    { id: "bath1", room: "bathMain", x: 9.25, y: 5.0, look: 160 },
+    { id: "bath1", room: "bathMain", x: 9.35, y: 4.5, look: 172 },
     { id: "bed2", room: "bedroom2", x: 2.45, y: 5.2, look: -130 },
   ],
 };
@@ -287,7 +287,7 @@ export const typologyC: Typology = {
     { id: "kitchen", room: "kitchen", x: 5.0, y: 6.95, look: -15 },
     { id: "balcony", room: "balcony", x: 3.6, y: -0.7, look: 0 },
     { id: "bed1", room: "bedroomMain", x: 10.0, y: 3.9, look: 60 },
-    { id: "bed2", room: "bedroom2", x: 7.0, y: 0.9, look: 150 },
+    { id: "bed2", room: "bedroom2", x: 9.0, y: 0.65, look: -150 },
     { id: "bed3", room: "bedroom3", x: 2.6, y: 5.3, look: -130 },
   ],
 };

@@ -247,7 +247,8 @@ export function buildUnit(t: Typology, opts: UnitBuildOptions): UnitModel {
         }
     }
   }
-  ceiling.add(mergeByMaterial(ceilRaw, { cast: false }));
+  // El cielorraso proyecta sombra: el sol solo entra por las aberturas.
+  ceiling.add(mergeByMaterial(ceilRaw, { cast: true }));
   ceiling.visible = opts.ceiling;
   group.add(ceiling);
 

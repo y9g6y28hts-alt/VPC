@@ -25,12 +25,13 @@ export function mount(canvas: HTMLCanvasElement) {
       stage.renderNow();
       return true;
     },
-    unit(typ: "A" | "C" = "A", opts: { mode?: "model" | "eye" | "pose"; orbit?: Partial<UnitController["orbit"]>; eye?: Partial<UnitController["eye"]>; pose?: Partial<Pose>; clay?: number; backdrop?: "studio" | "sky"; ceiling?: boolean } = {}) {
+    unit(typ: "A" | "C" = "A", opts: { mode?: "model" | "eye" | "pose"; orbit?: Partial<UnitController["orbit"]>; eye?: Partial<UnitController["eye"]>; pose?: Partial<Pose>; clay?: number; backdrop?: "studio" | "sky"; ceiling?: boolean; fit?: number } = {}) {
       if (!unit || unit.typology.id !== typ) {
         unit?.dispose();
         unit = new UnitController(stage, typologies[typ]);
       }
       unit.setMode(opts.mode ?? "model");
+      if (opts.fit) Object.assign(unit.orbitTarget, { dist: unit.fitDistance(opts.fit) });
       if (opts.orbit) Object.assign(unit.orbitTarget, opts.orbit);
       if (opts.eye) Object.assign(unit.eyeTarget, opts.eye);
       if (opts.pose) Object.assign(unit.poseTarget, opts.pose);
@@ -40,6 +41,36 @@ export function mount(canvas: HTMLCanvasElement) {
       stage.setController(unit);
       stage.renderNow();
       return true;
+    },
+    /** Torre encuadrada automáticamente (margen sobre la distancia de encuadre). */
+    towerFit(preset: SkyPreset, orbit: Partial<Orbit>, margin = 1.2, offset = 0) {
+      tower ??= new TowerController(stage, { preset });
+      tower.setPreset(preset);
+      stage.setController(tower);
+      tower.jump({ ...orbit, dist: tower.fitDistance(margin) * (orbit.dist ?? 1) });
+      tower.setOffset(offset, true);
+      stage.renderNow();
+      return true;
+    },
+    /** Vista a la altura de los ojos desde un punto del recorrido. */
+    point(typ: "A" | "C", id: string, fov = 62) {
+      if (!unit || unit.typology.id !== typ) {
+        unit?.dispose();
+        unit = new UnitController(stage, typologies[typ]);
+      }
+      const p = typologies[typ].tour.find((t) => t.id === id)!;
+      unit.setMode("eye");
+      unit.setClay(0);
+      unit.setBackdrop("sky");
+      unit.setCeiling(true);
+      const w = unit.toWorld(p.x, p.y);
+      Object.assign(unit.eyeTarget, { x: w.x, z: w.z, yaw: unit.toYaw(p.look), pitch: -0.04, fov });
+      stage.setController(unit);
+      stage.renderNow();
+      return true;
+    },
+    png() {
+      return canvas.toDataURL("image/png");
     },
     stats() {
       const info = stage.renderer.info;

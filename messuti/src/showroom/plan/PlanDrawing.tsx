@@ -345,15 +345,87 @@ export function PlateDrawing() {
 
 export const slotMatrix = (s: UnitSlot) => `matrix(${s.transform.a} ${s.transform.b} ${s.transform.c} ${s.transform.d} ${s.transform.e} ${s.transform.f})`;
 
-/** Planta baja conceptual: hall vidriado y núcleo. Sin programa comercial (no confirmado). */
-export function GroundDrawing() {
+/**
+ * Planta baja conceptual: hall vidriado retirado, columnas en el borde de losa, núcleo y proyección de la
+ * marquesina, igual que la torre 3D. Sin programa comercial (no confirmado).
+ */
+export function GroundDrawing({ labels }: { labels?: { hall: string; core: string } }) {
   const inset = 1.6;
+  const gx0 = PLATE.x0 + inset;
+  const gy0 = PLATE.y0 + inset;
+  const gx1 = PLATE.x1 - inset;
+  const gy1 = PLATE.y1 - inset;
+  // columnas: mismo reparto que exterior.ts (cada ~6,5 m, retiradas 0,3 m del borde)
+  const columns: { x: number; y: number }[] = [];
+  const along = (a: number, b: number) => {
+    const n = Math.round((b - a) / 6.5);
+    return Array.from({ length: n + 1 }, (_, i) => a + 0.3 + ((b - a - 0.6) / n) * i);
+  };
+  for (const x of along(PLATE.x0, PLATE.x1)) columns.push({ x, y: PLATE.y0 + 0.3 }, { x, y: PLATE.y1 - 0.3 });
+  for (const y of along(PLATE.y0, PLATE.y1).slice(1, -1)) columns.push({ x: PLATE.x0 + 0.3, y }, { x: PLATE.x1 - 0.3, y });
+  // parantes del vidriado (cada ~2,2 m, como los paños 3D)
+  const mullions = (a: number, b: number) => {
+    const n = Math.round((b - a) / 2.2);
+    return Array.from({ length: n - 1 }, (_, i) => a + ((b - a) / n) * (i + 1));
+  };
+  const coreTop = CORE.y0 + inset;
+  const stairs = { x0: coreParts.stair.x0, x1: coreParts.stair.x1, y0: coreTop, y1: coreParts.stair.y1 };
+  const steps = Array.from({ length: Math.floor((stairs.y1 - stairs.y0 - 0.3) / 0.3) }, (_, i) => stairs.y0 + 0.3 + i * 0.3);
+  const midX = (stairs.x0 + stairs.x1) / 2;
+  const canopy = { x0: -6, x1: 6, y0: PLATE.y1 - 0.6, y1: PLATE.y1 + 5.4 };
   return (
     <g className="plan__plate">
-      <rect className="plan__ledge" x={PLATE.x0 - 0.7} y={PLATE.y0 - 0.7} width={PLATE.x1 - PLATE.x0 + 1.4} height={PLATE.y1 - PLATE.y0 + 1.4} />
-      <rect className="plan__room plan__room--hall" x={PLATE.x0 + inset} y={PLATE.y0 + inset} width={PLATE.x1 - PLATE.x0 - inset * 2} height={PLATE.y1 - PLATE.y0 - inset * 2} fill="var(--plan-stone)" />
-      <rect className="plan__glass-line" x={PLATE.x0 + inset} y={PLATE.y0 + inset} width={PLATE.x1 - PLATE.x0 - inset * 2} height={PLATE.y1 - PLATE.y0 - inset * 2} />
-      <rect className="plan__core" x={CORE.x0} y={CORE.y0 + inset} width={CORE.x1 - CORE.x0} height={CORE.y1 - CORE.y0 - inset} />
+      <rect className="plan__ledge" x={PLATE.x0 - 2} y={PLATE.y0 - 2} width={PLATE.x1 - PLATE.x0 + 4} height={PLATE.y1 - PLATE.y0 + 4} />
+      <rect className="plan__slab-edge" x={PLATE.x0} y={PLATE.y0} width={PLATE.x1 - PLATE.x0} height={PLATE.y1 - PLATE.y0} />
+      <rect className="plan__room plan__room--hall" x={gx0} y={gy0} width={gx1 - gx0} height={gy1 - gy0} fill="var(--plan-stone)" />
+      <rect className="plan__glass-line" x={gx0} y={gy0} width={gx1 - gx0} height={gy1 - gy0} />
+      <g className="plan__mullions">
+        {mullions(gx0, gx1).map((x) => (
+          <g key={`x${x}`}>
+            <line x1={x} y1={gy0 - 0.12} x2={x} y2={gy0 + 0.12} />
+            <line x1={x} y1={gy1 - 0.12} x2={x} y2={gy1 + 0.12} />
+          </g>
+        ))}
+        {mullions(gy0, gy1).map((y) => (
+          <g key={`y${y}`}>
+            <line x1={gx0 - 0.12} y1={y} x2={gx0 + 0.12} y2={y} />
+            <line x1={gx1 - 0.12} y1={y} x2={gx1 + 0.12} y2={y} />
+          </g>
+        ))}
+      </g>
+      {columns.map((c, i) => (
+        <rect key={i} className="plan__column" x={c.x - 0.3} y={c.y - 0.3} width={0.6} height={0.6} />
+      ))}
+      <rect className="plan__core" x={CORE.x0} y={coreTop} width={CORE.x1 - CORE.x0} height={CORE.y1 - coreTop} />
+      <rect className="plan__core-room" x={coreParts.lobby.x0} y={coreParts.lobby.y0} width={coreParts.lobby.x1 - coreParts.lobby.x0} height={coreParts.lobby.y1 - coreParts.lobby.y0} />
+      <g className="plan__stairs">
+        <rect x={stairs.x0 + 0.15} y={stairs.y0 + 0.15} width={stairs.x1 - stairs.x0 - 0.3} height={stairs.y1 - stairs.y0 - 0.3} />
+        {steps.map((y) => (
+          <line key={y} x1={stairs.x0 + 0.15} y1={y} x2={stairs.x1 - 0.15} y2={y} />
+        ))}
+        <line x1={midX} y1={stairs.y0 + 0.15} x2={midX} y2={stairs.y1 - 0.15} />
+      </g>
+      {coreParts.lifts.map((l, i) => (
+        <g key={i} className="plan__lift">
+          <rect x={l.x0 + 0.08} y={l.y0 + 0.08} width={l.x1 - l.x0 - 0.16} height={l.y1 - l.y0 - 0.16} />
+          <line x1={l.x0 + 0.08} y1={l.y0 + 0.08} x2={l.x1 - 0.08} y2={l.y1 - 0.08} />
+          <line x1={l.x1 - 0.08} y1={l.y0 + 0.08} x2={l.x0 + 0.08} y2={l.y1 - 0.08} />
+        </g>
+      ))}
+      <rect className="plan__shaft" x={coreParts.shaft.x0} y={coreTop} width={coreParts.shaft.x1 - coreParts.shaft.x0} height={coreParts.shaft.y1 - coreTop} />
+      <rect className="plan__wall-outline" x={CORE.x0} y={coreTop} width={CORE.x1 - CORE.x0} height={CORE.y1 - coreTop} />
+      {/* proyección de la marquesina (línea de trazos, como en un plano) */}
+      <rect className="plan__canopy" x={canopy.x0} y={canopy.y0} width={canopy.x1 - canopy.x0} height={canopy.y1 - canopy.y0} />
+      {labels && (
+        <>
+          <text className="plan__label" x={0} y={3.6} textAnchor="middle" dominantBaseline="middle" style={{ fontSize: "0.5px" }}>
+            {labels.hall}
+          </text>
+          <text className="plan__label plan__label--dark" x={(CORE.x0 + CORE.x1) / 2} y={CORE.y1 + 0.55} textAnchor="middle" dominantBaseline="middle" style={{ fontSize: "0.34px" }}>
+            {labels.core}
+          </text>
+        </>
+      )}
     </g>
   );
 }

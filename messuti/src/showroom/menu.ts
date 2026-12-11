@@ -2,8 +2,8 @@ import { messutiOne } from "@/content/messuti-one";
 import type { Dictionary } from "@/i18n/types";
 import type { MenuItem } from "./ShowroomChrome";
 
-/** Secciones sin material: tienen página propia que explica su estado (no son botones vacíos). */
-export const pendingSections = ["unidad-modelo", "amenities", "avance-de-obra", "video", "brochure"] as const;
+/** Secciones que dependen de material oficial: tienen página propia que explica qué falta. */
+export const pendingSections = ["amenities", "avance-de-obra", "video", "brochure"] as const;
 export type PendingSection = (typeof pendingSections)[number];
 
 export function sectionAvailable(id: PendingSection): boolean {
@@ -16,8 +16,6 @@ export function sectionAvailable(id: PendingSection): boolean {
       return messutiOne.media.video !== null;
     case "brochure":
       return messutiOne.media.brochure !== null;
-    case "unidad-modelo":
-      return messutiOne.media.interior.length > 0;
   }
 }
 
@@ -27,9 +25,9 @@ export function showroomMenu(locale: string, t: Dictionary): MenuItem[] {
   return [
     { id: "home", href: base, label: m.home, icon: "home", available: true },
     { id: "building", href: `${base}/edificio`, label: m.building, icon: "building", available: true },
-    { id: "levels", href: `${base}/pisos/nivel-tipo`, label: m.levels, icon: "levels", available: true },
+    { id: "levels", href: `${base}/pisos/01`, label: m.levels, icon: "levels", available: true, match: `${base}/pisos` },
     { id: "units", href: `${base}/unidades`, label: m.units, icon: "units", available: true },
-    { id: "unidad-modelo", href: `${base}/unidad-modelo`, label: m.modelUnit, icon: "model", available: sectionAvailable("unidad-modelo") },
+    { id: "unidad-modelo", href: `${base}/unidad-modelo`, label: m.modelUnit, icon: "model", available: true, tag: m.conceptTag },
     { id: "amenities", href: `${base}/amenities`, label: m.amenities, icon: "amenities", available: sectionAvailable("amenities") },
     { id: "avance-de-obra", href: `${base}/avance-de-obra`, label: m.progress, icon: "progress", available: sectionAvailable("avance-de-obra") },
     { id: "video", href: `${base}/video`, label: m.video, icon: "video", available: sectionAvailable("video") },

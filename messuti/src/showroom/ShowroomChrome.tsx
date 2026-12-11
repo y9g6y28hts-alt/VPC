@@ -8,6 +8,7 @@ import { LangSwitch } from "@/design-system/LangSwitch";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/types";
 import { getGsap, prefersReducedMotion } from "@/motion/gsap";
+import { soundOff, soundOn } from "./sound";
 
 export interface MenuItem {
   id: string;
@@ -15,6 +16,10 @@ export interface MenuItem {
   label: string;
   icon: IconName;
   available: boolean;
+  /** Prefijo de ruta que marca el ítem como activo (si difiere de href). */
+  match?: string;
+  /** Etiqueta aclaratoria (p. ej. "Conceptual"). */
+  tag?: string;
 }
 
 type IconName = "home" | "building" | "levels" | "units" | "model" | "amenities" | "progress" | "video" | "brochure" | "location" | "contact" | "corporate";
@@ -50,6 +55,7 @@ interface Props {
 
 export function ShowroomChrome({ locale, t, menu }: Props) {
   const [open, setOpen] = useState(false);
+  const [sound, setSound] = useState(false);
   const pathname = usePathname();
   const panel = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -110,6 +116,14 @@ export function ShowroomChrome({ locale, t, menu }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  const toggleSound = () => {
+    if (sound) {
+      soundOff();
+      setSound(false);
+    } else setSound(soundOn());
+  };
+  useEffect(() => () => soundOff(), []);
+
   const isActive = (href: string) => (href === base || href === `/${locale}` ? pathname === href : pathname?.startsWith(href));
 
   return (
@@ -137,6 +151,14 @@ export function ShowroomChrome({ locale, t, menu }: Props) {
               </Link>
             );
           })}
+          <button type="button" className="sr-sound" onClick={toggleSound} aria-pressed={sound} aria-label={sound ? t.showroom.sound.off : t.showroom.sound.on} title={t.showroom.sound.label}>
+            <span aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+          </button>
           <Link href={`${base}/contacto`} className="sr-tab sr-tab--cta" aria-current={pathname?.startsWith(`${base}/contacto`) ? "page" : undefined}>
             {t.common.consult}
           </Link>
@@ -157,10 +179,11 @@ export function ShowroomChrome({ locale, t, menu }: Props) {
           <ul className="side-menu__list">
             {menu.map((item) => (
               <li key={item.id} data-menu-item>
-                <Link href={item.href} className="side-menu__item" aria-current={isActive(item.href) ? "page" : undefined} data-available={item.available}>
+                <Link href={item.href} className="side-menu__item" aria-current={isActive(item.match ?? item.href) ? "page" : undefined} data-available={item.available}>
                   <Icon name={item.icon} />
                   <span>{item.label}</span>
                   {!item.available && <span className="side-menu__tag">{t.common.pendingShort}</span>}
+                  {item.available && item.tag && <span className="side-menu__tag side-menu__tag--soft">{item.tag}</span>}
                 </Link>
               </li>
             ))}

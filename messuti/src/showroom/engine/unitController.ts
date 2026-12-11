@@ -57,13 +57,31 @@ export class UnitController implements Controller {
   readonly center: THREE.Vector3;
   private aspect = 1;
   backdrop: Backdrop = "studio";
+  readonly mirror: boolean;
+
+  /** Planta → mundo, considerando la simetría de la unidad. */
+  toWorld(x: number, y: number) {
+    return { x: this.mirror ? this.typology.width - x : x, z: y };
+  }
+  /** Ángulo de mirada de planta (grados) → yaw del recorrido (radianes). */
+  toYaw(lookDeg: number) {
+    const a = (lookDeg * Math.PI) / 180;
+    return this.mirror ? -a : a;
+  }
 
   constructor(
     private stage: Stage,
     readonly typology: Typology,
-    opts: { furniture?: boolean } = {},
+    opts: { furniture?: boolean; mirror?: boolean } = {},
   ) {
     this.model = buildUnit(typology, { materials: this.materials, ceiling: false, furniture: opts.furniture ?? true, plinth: true });
+    this.mirror = !!opts.mirror;
+    if (this.mirror) {
+      // Unidad simétrica: x → ancho − x (three invierte el sentido de las caras por el determinante negativo)
+      this.model.group.scale.x = -1;
+      this.model.group.position.x = typology.width;
+      this.model.group.updateMatrixWorld(true);
+    }
     this.scene.add(this.model.group);
     this.center = new THREE.Vector3(typology.width / 2, 0.6, (typology.depth - 1.7) / 2);
 
@@ -101,44 +119,66 @@ export class UnitController implements Controller {
     this.scene.add(this.catcher);
 
     this.buildCity();
-    this.setBackdrop("studio");
+    this.setBackdrop("studio", true);
     this.setClay(0);
   }
 
   private buildCity() {
-    // Contexto urbano genérico visto desde la unidad (no es el entorno real).
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(2200, 48), new THREE.MeshStandardMaterial({ color: "#7d7a62", roughness: 1 }));
+    // Contexto urbano GENÉRICO visto desde la unidad (no es el entorno real de MESSUTI ONE).
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(2400, 48), new THREE.MeshStandardMaterial({ color: "#4b5140", roughness: 1 }));
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -ELEVATION;
     this.city.add(ground);
     const r = rng(91);
-    const mat = new THREE.MeshStandardMaterial({ color: "#d9d2c6", roughness: 0.9, emissive: new THREE.Color("#ffffff"), emissiveMap: contextWindows(), emissiveIntensity: 0.06 });
+    const q = this.stage.quality === "high";
+    const mat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.92, emissive: new THREE.Color("#ffd9a8"), emissiveMap: contextWindows(), emissiveIntensity: 0.05 });
     const g = new THREE.BoxGeometry(1, 1, 1);
     g.translate(0, 0.5, 0);
-    const count = 420;
+    const count = q ? 900 : 450;
     const im = new THREE.InstancedMesh(g, mat, count);
     const m = new THREE.Matrix4();
+    const quat = new THREE.Quaternion();
+    const pos = new THREE.Vector3();
+    const scl = new THREE.Vector3();
+    const col = new THREE.Color();
     let n = 0;
     for (let i = 0; i < count; i++) {
       const a = r() * Math.PI * 2;
-      const d = 90 + Math.pow(r(), 0.7) * 900;
-      const x = this.center.x + Math.cos(a) * d;
-      const z = this.center.z + Math.sin(a) * d;
-      const h = 4 + Math.pow(r(), 3) * 36;
-      m.compose(new THREE.Vector3(x, -ELEVATION, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, r() * 3, 0)), new THREE.Vector3(10 + r() * 22, h, 10 + r() * 22));
-      im.setMatrixAt(n++, m);
+      const d = 70 + Math.pow(r(), 0.8) * 1100;
+      pos.set(this.center.x + Math.cos(a) * d, -ELEVATION, this.center.z + Math.sin(a) * d);
+      const h = 5 + Math.pow(r(), 2.6) * 46;
+      quat.setFromEuler(new THREE.Euler(0, Math.round(r() * 4) * (Math.PI / 2) + 0.35, 0));
+      scl.set(12 + r() * 26, h, 12 + r() * 26);
+      m.compose(pos, quat, scl);
+      im.setMatrixAt(n, m);
+      // Tonos de hormigón, ladrillo y revoque, en penumbra de la tarde
+      const k = r();
+      const tone = 0.34 + r() * 0.3;
+      col.setRGB(tone * (k > 0.7 ? 1.18 : 1.04), tone * (k > 0.7 ? 0.92 : 1.0), tone * (k > 0.7 ? 0.78 : 0.94));
+      im.setColorAt(n++, col);
     }
     im.count = n;
     this.city.add(im);
-    // Losa propia del edificio alrededor de la unidad (para que la vista no flote)
-    const slab = new THREE.Mesh(new THREE.BoxGeometry(60, 0.3, 40), this.materials.wall);
-    slab.position.set(this.center.x, -0.6 - ELEVATION * 0, this.center.z + 22);
-    slab.visible = false;
-    this.city.add(slab);
+    // Arboleda genérica
+    const tg = new THREE.IcosahedronGeometry(1, 1);
+    const trees = new THREE.InstancedMesh(tg, new THREE.MeshStandardMaterial({ color: "#3f4a33", roughness: 1, flatShading: true }), q ? 1400 : 600);
+    for (let i = 0; i < trees.count; i++) {
+      const a = r() * Math.PI * 2;
+      const d = 60 + Math.pow(r(), 0.9) * 900;
+      const s = 3 + r() * 4;
+      pos.set(this.center.x + Math.cos(a) * d, -ELEVATION + s * 0.8, this.center.z + Math.sin(a) * d);
+      scl.set(s, s * (0.8 + r() * 0.5), s);
+      m.compose(pos, quat.identity(), scl);
+      trees.setMatrixAt(i, m);
+      col.setRGB(0.85 + r() * 0.3, 0.9 + r() * 0.2, 0.8 + r() * 0.2);
+      trees.setColorAt(i, col);
+    }
+    this.city.add(trees);
     this.scene.add(this.city);
   }
 
-  setBackdrop(b: Backdrop) {
+  setBackdrop(b: Backdrop, force = false) {
+    if (b === this.backdrop && !force) return;
     this.backdrop = b;
     const sky = b === "sky";
     this.sky.mesh.visible = sky;
@@ -147,7 +187,7 @@ export class UnitController implements Controller {
     this.scene.background = sky ? null : this.studioColor;
     this.scene.environment = sky ? this.skyEnv : this.roomEnv;
     this.scene.environmentIntensity = sky ? 0.55 : 0.5;
-    this.scene.fog = sky ? new THREE.Fog("#e6c4a6", 200, 1400) : null;
+    this.scene.fog = sky ? new THREE.Fog("#d9b9a0", 260, 1500) : null;
     this.hemi.intensity = sky ? 0.95 : 1.15;
     this.sun.intensity = sky ? 3.4 : 2.4;
     this.sun.color.set(sky ? "#ffd2a2" : "#fff1de");
@@ -155,17 +195,24 @@ export class UnitController implements Controller {
     this.stage.invalidate();
   }
 
+  invalidate() {
+    this.stage.invalidate();
+  }
+
   setClay(v: number) {
+    if (this.materials.clay.value === v) return;
     this.materials.clay.value = v;
     this.stage.invalidate();
   }
 
   setCeiling(on: boolean) {
+    if (this.model.ceiling.visible === on) return;
     this.model.ceiling.visible = on;
     this.stage.invalidate();
   }
 
   setMode(mode: UnitMode) {
+    if (this.mode === mode) return;
     this.mode = mode;
     this.stage.invalidate();
   }
@@ -177,9 +224,9 @@ export class UnitController implements Controller {
   }
 
   /** Distancia de órbita para que la unidad entre completa en pantalla. */
-  fitDistance(margin = 1.08) {
+  fitDistance(margin = 1.08, fovDeg = 32) {
     const span = Math.hypot(this.typology.width, this.typology.depth + 1.7);
-    const vfov = THREE.MathUtils.degToRad(this.camera.fov);
+    const vfov = THREE.MathUtils.degToRad(fovDeg);
     const hfov = 2 * Math.atan(Math.tan(vfov / 2) * this.aspect);
     return (span / 2 / Math.tan(Math.min(vfov, hfov) / 2)) * margin;
   }

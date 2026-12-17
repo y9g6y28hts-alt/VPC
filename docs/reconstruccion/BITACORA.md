@@ -1,5 +1,21 @@
 # Bitácora de ejecución — MESSUTI
 
+## Entrega 2b · 2026-12-17 · Nueva grabación del recorrido
+
+Grabación: `recorrido-entrega-2b.mp4` (8:05, 1920×1080, 30 cuadros por segundo, 56 MB). Reemplaza como recorrido de referencia a `recorrido-entrega-2.mp4`, que se conserva.
+
+Pedido: más fluidez y movimiento, tiempo para leer cada texto y el nombre MESSUTI ONE en todos los materiales.
+
+- **Captura cuadro a cuadro.** El navegador corre con un reloj congelado que avanza exactamente 1/30 s por cuadro, sin importar cuánto tarde en dibujarse el 3D. Ya no hay tramos acelerados, y las animaciones propias del sitio se ven a su velocidad real: la apertura de marca, la cortina hacia la planta, los cambios de luz, los fundidos de la galería y el acercamiento de cámara al elegir un nivel. No se editó ni se quitó ningún cuadro.
+- **Movimiento.** El puntero se desplaza con aceleración y frenado, el scroll es suave y los cortes entre secciones tienen un fundido corto al color de la marca. Las secciones que siguen una a otra en el sitio, como el sitio corporativo y la portada o el edificio y la planta, se muestran sin corte.
+- **Lectura.** Cada texto queda en pantalla al menos 4,8 s, y más según su largo: 2,2 s más 0,078 s por carácter, con las notas incluidas. Entre un texto y el siguiente hay un fundido. Los textos se ubicaron donde no tapan los controles que se usan en ese momento.
+- **Celular.** iPhone 13 emulado, dentro de un marco de teléfono, con el texto al costado en tipografía grande.
+- **Tarjetas de apertura y cierre** con el nombre MESSUTI One y la lista de materiales oficiales que faltan.
+
+Para volver a grabarlo cuando llegue el material oficial: los guiones están en `grabacion/`. Con el sitio en `next start -p 3100`, se ejecutan `node tour.js p1`, `p2`, `p3`, `p4` y `mobile` desde `messuti/`, después `comp.js` para las tarjetas y el celular, con un servidor estático de `seg/` en el puerto 8822, y por último `python3 build.py`.
+
+Nombre: la página de demostración que se llamaba LAPACHO y los dos documentos de la presentación ahora dicen MESSUTI ONE, con el aviso de que el edificio es conceptual. El film «Overlook × Messuti» no está en este repositorio y todavía muestra el nombre anterior.
+
 ## Entrega 2 · 2026-12-11 · Showroom unificado V1 + V2 + V3 (documento maestro, fases A a G)
 
 Grabación: `recorrido-entrega-2.mp4` (5:43). Matriz de correspondencia: `MATRIZ-CORRESPONDENCIA.md`. Comparativas lado a lado: `comparativas/` (30 imágenes).
